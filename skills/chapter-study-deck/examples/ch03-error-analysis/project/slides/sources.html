@@ -1,0 +1,26 @@
+<section id="sources" data-transition="fade">
+<p class="eyebrow">2 · TRACES</p>
+<h2 class="title">Trace 수집 경로</h2>
+<div class="stage">
+<div class="row g16 jc">
+<div class="col g24">
+<div class="grp g-data g16">
+<p class="tab tab-data" style="width:340px">Production Logs · 우선</p>
+<div class="colc g8" style="width:210px"><div class="tile-s t-data"><x-icon name="Activity" class="ti-s"></x-icon></div><p class="cap-s">Random Sample</p><p class="ns">무작위 추출</p></div>
+<div class="colc g8" style="width:210px"><div class="tile-s t-data"><x-icon name="Link" class="ti-s"></x-icon></div><p class="cap-s">Clustering</p><p class="ns">그룹별 추출</p></div>
+<div class="colc g8" style="width:210px"><div class="tile-s t-fail"><x-icon name="ThumbsUp" class="ti-s flip"></x-icon></div><p class="cap-s">Thumbs-down</p><p class="ns">불만 신호</p></div>
+<div class="colc g8" style="width:210px"><div class="tile-s t-human"><x-icon name="GraduationCap" class="ti-s"></x-icon></div><p class="cap-s">Domain Expert</p><p class="ns">도메인 전문가</p></div>
+</div>
+<div class="grp g16">
+<p class="tab" style="width:440px">Synthetic Queries · 로그가 없을 때</p>
+<div class="colc g8" style="width:210px"><div class="tile-s t-in"><x-icon name="Chat" class="ti-s"></x-icon></div><p class="cap-s">Synthetic Query</p><p class="ns">합성 Query 작성</p></div>
+<x-connector class="arrs-c"></x-connector>
+<div class="colc g8" style="width:210px"><div class="tile-s t-tool"><x-icon name="Play" class="ti-s"></x-icon></div><p class="cap-s">Run App</p><p class="ns">실행</p></div>
+</div>
+</div>
+<x-connector class="arr2"></x-connector>
+<div class="node"><div class="tile t-data"><x-icon name="Database" class="ti"></x-icon></div><div class="cap2"><p class="nl">Traces</p><p class="ns">분석 대상</p></div></div>
+</div>
+</div>
+<aside>Trace를 구하는 경로는 두 가지입니다. 이미 서비스 중이면 Production Logs에서 뽑는 것이 우선입니다. 데이터가 적으면 무작위로, 많으면 Clustering으로 서로 다른 그룹에서 고르게 뽑습니다. 싫어요나 같은 요청 반복처럼 불만 신호가 있는 Trace를 일부러 넣고, Domain Expert에게 까다로운 Query 유형을 묻습니다. 로그가 없으면 Synthetic Query를 만들어 앱에 실행하고 Trace를 저장합니다. Query를 만드는 방법은 다음 두 슬라이드에서 설명합니다.</aside>
+</section>

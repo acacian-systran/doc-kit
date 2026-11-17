@@ -1,0 +1,33 @@
+<section id="llm-role" data-transition="fade">
+<p class="eyebrow">4 · AXIAL CODING · LABELING</p>
+<h2 class="title">단계별 Human · LLM 역할</h2>
+<div class="stage">
+<div class="col g32">
+<div class="stretch g24">
+<div class="grp g-human g16 grow">
+<p class="tab tab-human" style="width:220px">Open Coding</p>
+<div class="node node-n"><div class="tile t-human"><x-icon name="Users" class="ti"></x-icon></div><div class="cap2"><p class="nl">Human</p><p class="ns">실패 여부 판단</p></div></div>
+<div style="width:72px"></div>
+<div class="node node-n"><div class="tile t-mute"><x-icon name="Lightbulb" class="ti"></x-icon></div><div class="cap2"><p class="nl">LLM</p><p class="ns">사용 안 함</p></div></div>
+</div>
+<div class="grp g-out g16 grow">
+<p class="tab tab-out" style="width:220px">Axial Coding</p>
+<div class="node node-n"><div class="tile t-llm"><x-icon name="Lightbulb" class="ti"></x-icon></div><div class="cap2"><p class="nl">LLM</p><p class="ns">묶음 제안</p></div></div>
+<x-connector class="arr2"></x-connector>
+<div class="node node-n"><div class="tile t-human"><x-icon name="Users" class="ti"></x-icon></div><div class="cap2"><p class="nl">Human</p><p class="ns">수정 · 이름 변경</p></div></div>
+</div>
+<div class="grp g-out g16 grow">
+<p class="tab tab-out" style="width:170px">Labeling</p>
+<div class="node node-n"><div class="tile t-llm"><x-icon name="Lightbulb" class="ti"></x-icon></div><div class="cap2"><p class="nl">LLM</p><p class="ns">라벨 초안</p></div></div>
+<x-connector class="arr2"></x-connector>
+<div class="node node-n"><div class="tile t-human"><x-icon name="Users" class="ti"></x-icon></div><div class="cap2"><p class="nl">Human</p><p class="ns">전부 검토</p></div></div>
+</div>
+</div>
+<div class="row g16 jc">
+<div class="tile-s t-fail"><x-icon name="Warning" class="ti-s"></x-icon></div>
+<p class="txt">LLM에게 Taxonomy를 처음부터 맡긴 경우 → 일반 범주만 생성 (hallucination, tone 등)</p>
+</div>
+</div>
+</div>
+<aside>LLM을 어디까지 써도 되는지 정리합니다. Open Coding은 사람이 직접 합니다. 무엇을 실패로 볼지는 사람의 판단이 필요하기 때문입니다. Axial Coding과 Labeling에서는 LLM이 도울 수 있습니다. 이때 LLM에는 내가 적은 Open Code만 주고, 새 Failure Mode를 지어내지 말라고 프롬프트에 명시합니다. 결과는 사람이 검토하고 고칩니다. Trace를 읽지 않고 LLM에게 Taxonomy부터 받으면 hallucination, tone 같은 일반 범주만 나오고, 실제 실패 분포와 안 맞는 틀 위에 평가를 쌓게 됩니다.</aside>
+</section>

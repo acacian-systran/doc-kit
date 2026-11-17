@@ -1,0 +1,29 @@
+<section id="trace" data-transition="fade">
+<p class="eyebrow">2 · TRACES</p>
+<h2 class="title">Query → Trace</h2>
+<div class="stage">
+<div class="col g32">
+<div class="row g8 jc">
+<div class="node node-n"><div class="tile t-in"><x-icon name="Chat" class="ti"></x-icon></div><div class="cap2"><p class="nl">Query</p><p class="ns">사용자 요청</p></div></div>
+<x-connector class="arr2"></x-connector>
+<div class="grp g8">
+<p class="tab" style="width:300px">Trace = 평가 단위</p>
+<div class="node node-n"><div class="tile t-llm"><x-icon name="Lightbulb" class="ti"></x-icon></div><div class="cap2"><p class="nl">LLM</p><p class="ns">판단</p></div></div>
+<x-connector class="arrs2"></x-connector>
+<div class="node node-n"><div class="tile t-tool"><x-icon name="Wrench" class="ti"></x-icon></div><div class="cap2"><p class="nl">Tool Call</p><p class="ns">도구 호출</p></div></div>
+<x-connector class="arrs2"></x-connector>
+<div class="node node-n"><div class="tile t-data"><x-icon name="Database" class="ti"></x-icon></div><div class="cap2"><p class="nl">Tool Result</p><p class="ns">도구 결과</p></div></div>
+<x-connector class="arrs2"></x-connector>
+<div class="node node-n"><div class="tile t-llm"><x-icon name="Lightbulb" class="ti"></x-icon></div><div class="cap2"><p class="nl">LLM</p><p class="ns">판단</p></div></div>
+<x-connector class="arrs2"></x-connector>
+<div class="node node-n"><div class="tile t-tool"><x-icon name="Wrench" class="ti"></x-icon></div><div class="cap2"><p class="nl">Tool Call</p><p class="ns">도구 호출</p></div></div>
+<x-connector class="arrs2"></x-connector>
+<div class="node node-n"><div class="tile t-in"><x-icon name="Chat" class="ti"></x-icon></div><div class="cap2"><p class="nl">Response</p><p class="ns">최종 응답</p></div></div>
+</div>
+</div>
+<p class="lbl" style="text-align:center">같은 Query라도 실행마다 다른 Trace (비결정적, non-deterministic)</p>
+<p class="gloss"><b>Trace</b>: Query 이후 모든 단계의 기록</p>
+</div>
+</div>
+<aside>용어 두 개입니다. Query는 사용자가 넣은 요청 원문입니다. Trace는 그 뒤에 일어난 모든 단계, 곧 LLM 메시지와 Tool Call과 Tool Result와 최종 Response를 순서대로 담은 기록입니다. 한 단계씩 보면 문제가 없어 보여도 최종 결과가 틀리는 경우가 많아서, 평가는 Trace 전체를 단위로 합니다. LLM 출력은 비결정적이라 같은 Query도 실행할 때마다 Trace가 달라질 수 있습니다.</aside>
+</section>

@@ -1,0 +1,41 @@
+<section id="tuples" data-transition="fade">
+<p class="eyebrow">2 · TRACES</p>
+<h2 class="title">Dimension → Tuple → Query</h2>
+<div class="stage">
+<div class="col g24">
+<div class="row g16 jc">
+<div class="grp">
+<p class="tab" style="width:220px">Dimension 3개</p>
+<div style="display:grid; grid-template-columns:130px 190px 220px 290px; gap:12px">
+<p class="rowlbl">Dimension</p><p class="chip chip-dim">Feature</p><p class="chip chip-dim">Client Persona</p><p class="chip chip-dim">Scenario Type</p>
+<p class="rowlbl">Value (값)</p><p class="chip chip-on">매물 검색</p><p class="chip">첫 주택 구매자</p><p class="chip">명확 (well-specified)</p>
+<div></div><p class="chip">일정 잡기</p><p class="chip chip-on">투자자</p><p class="chip chip-on">모호 (ambiguous)</p>
+<div></div><p class="chip">이메일 작성</p><p class="chip">고급 주택 구매자</p><p class="chip">범위 밖 (out-of-scope)</p>
+</div>
+</div>
+<x-connector class="arr"></x-connector>
+<div class="col g12" style="width:600px">
+<div class="grp g12">
+<p class="tab" style="width:120px">Tuple</p>
+<p class="chip chip-on">매물 검색</p><p class="chip chip-on">투자자</p><p class="chip chip-on">모호 (ambiguous)</p>
+</div>
+<x-connector class="arr-d"></x-connector>
+<div class="row g16">
+<p class="pill" style="align-self:center">Query</p>
+<p class="q grow">“산마테오 카운티에 있는 좋은 매물의 집 보기 일정을 찾아봐 줘.”</p>
+</div>
+</div>
+</div>
+<div class="row g16 jc">
+<p class="pill pill-out" style="align-self:center">권장 절차</p>
+<div class="tile-s t-human"><x-icon name="Users" class="ti-s"></x-icon></div>
+<p class="txt">Tuple 20개 직접 작성</p>
+<x-connector class="arr-s"></x-connector>
+<div class="tile-s t-llm"><x-icon name="Lightbulb" class="ti-s"></x-icon></div>
+<p class="txt">LLM으로 Query 100개 이상 생성</p>
+</div>
+<div class="col"><p class="gloss"><b>Dimension</b>: Query를 서로 구분하는 기준 (검은 칸). 그 아래 칸은 각 Dimension이 가질 수 있는 값</p><p class="gloss"><b>Tuple</b>: Dimension마다 값을 하나씩 고른 조합</p></div>
+</div>
+</div>
+<aside>중간 단계가 이것입니다. 먼저 Query를 서로 구분하는 기준인 Dimension을 세 개쯤 정합니다. 여기서는 Feature, Client Persona, Scenario Type이 Dimension이고, 그 아래의 매물 검색이나 투자자 같은 것은 Dimension이 가질 수 있는 값입니다. 각 Dimension에서 값을 하나씩 골라 조합한 것이 Tuple입니다. 마지막으로 Tuple 하나를 자연스러운 문장으로 바꿉니다. Tuple이 조합을 정해 주기 때문에 LLM이 비슷한 문장만 내놓지 못합니다. 책이 권하는 절차는 처음 20개쯤을 손으로 써 보고, 그다음에 LLM으로 100개 이상으로 늘리는 것입니다.</aside>
+</section>

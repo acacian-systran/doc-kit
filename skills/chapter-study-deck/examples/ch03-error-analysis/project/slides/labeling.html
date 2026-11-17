@@ -1,0 +1,19 @@
+<section id="labeling" data-transition="fade">
+<p class="eyebrow">4 · LABELING</p>
+<h2 class="title">Labeling → Prevalence</h2>
+<p class="sub">Labeling: 완성된 Failure Mode 목록으로 Trace마다 0 / 1 표시 후 비율 계산</p>
+<div class="stage">
+<div class="row jc">
+<div style="display:grid; grid-template-columns:120px 600px 190px 190px 190px 190px; gap:8px">
+<p class="cell-h">Trace</p><p class="cell-h">Open Code</p><p class="cell-h">Missing constraint<br><span class="hk">제약 누락</span></p><p class="cell-h">Inappropriate tone<br><span class="hk">부적절한 어조</span></p><p class="cell-h">Wrong tool<br><span class="hk">잘못된 도구</span></p><p class="cell-h">Hallucinated fact<br><span class="hk">환각된 사실</span></p>
+<p class="cell">tr-041</p><p class="cell-memo">“SQL 쿼리가 예산 상한을 놓침”</p><p class="cell-1">1</p><p class="cell-0">0</p><p class="cell-0">0</p><p class="cell-0">0</p>
+<p class="cell">tr-042</p><p class="cell-memo">“고급 주택 구매자에게 이메일 어조가 너무 공격적임”</p><p class="cell-0">0</p><p class="cell-1">1</p><p class="cell-0">0</p><p class="cell-0">0</p>
+<p class="cell">tr-043</p><p class="cell-memo">“캘린더 확인 전에 send_email을 호출함”</p><p class="cell-0">0</p><p class="cell-0">0</p><p class="cell-1">1</p><p class="cell-0">0</p>
+<p class="cell">tr-044</p><p class="cell-memo">“예산 누락 그리고 어조가 너무 가벼움”</p><p class="cell-1">1</p><p class="cell-1">1</p><p class="cell-0">0</p><p class="cell-0">0</p>
+<p class="cell">tr-045</p><p class="cell-memo">“매물에 수영장이 있다고 했지만 없음”</p><p class="cell-0">0</p><p class="cell-0">0</p><p class="cell-0">0</p><p class="cell-1">1</p>
+<p class="cell-suml" style="grid-column:1 / 3">Prevalence = 1의 개수 ÷ Trace 5개</p><p class="cell-sum">40%</p><p class="cell-sum">40%</p><p class="cell-sum">20%</p><p class="cell-sum">20%</p>
+</div>
+</div>
+</div>
+<aside>이제 Failure Mode마다 열을 하나씩 만들고, Trace마다 해당하면 1, 아니면 0을 적습니다. 책의 표 3-2를 한국어로 옮긴 것입니다. tr-044처럼 한 Trace에 두 유형이 함께 있을 수도 있습니다. 열마다 1을 세어 전체 Trace 수로 나누면 Prevalence, 곧 그 실패가 얼마나 흔한지가 나옵니다. 이 단계에서 글로 적은 관찰이 숫자로 바뀌고, Prevalence가 높은 Failure Mode부터 고칩니다.</aside>
+</section>

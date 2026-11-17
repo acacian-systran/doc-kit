@@ -1,0 +1,38 @@
+<section id="open-coding" data-transition="fade">
+<p class="eyebrow">3 · OPEN CODING</p>
+<h2 class="title">Open Coding</h2>
+<p class="sub">Trace를 읽고 처음 보인 문제를 짧게 메모 (coding = 메모 달기)</p>
+<div class="stage">
+<div class="col g24">
+<div class="row g16">
+<p class="lbl" style="width:400px">Query</p>
+<div style="width:48px"></div>
+<p class="lbl" style="width:560px">Trace · 첫 실패 지점</p>
+<div style="width:48px"></div>
+<p class="lbl grow">Open Code · 사람이 작성한 메모</p>
+</div>
+<div class="row g16">
+<p class="q-s" style="width:400px">“시내 근처 … 반려동물 허용 주택”</p>
+<x-connector class="arr-s"></x-connector>
+<div class="row g16" style="width:560px"><div class="tile-s t-fail"><x-icon name="Database" class="ti-s"></x-icon></div><div class="col"><p class="dt">SQL 필터</p><p class="dd">가격, 침실 수만 적용</p></div></div>
+<x-connector class="arr-s"></x-connector>
+<p class="note grow">반려동물 허용 필터 누락</p>
+</div>
+<div class="row g16">
+<p class="q-s" style="width:400px">“이번 주말에 … 집 보기 일정 잡아 줘”</p>
+<x-connector class="arr-s"></x-connector>
+<div class="row g16" style="width:560px"><div class="tile-s t-fail"><x-icon name="Clock" class="ti-s"></x-icon></div><div class="col"><p class="dt">Calendar 조회</p><p class="dd">토요일 오후 불가 → 토요일 오후 2시 제안</p></div></div>
+<x-connector class="arr-s"></x-connector>
+<p class="note grow">막혀 있는 시간대 제안</p>
+</div>
+<div class="row g16">
+<p class="q-s" style="width:400px">“이메일 초안 써 줘”</p>
+<x-connector class="arr-s"></x-connector>
+<div class="row g16" style="width:560px"><div class="tile-s t-fail"><x-icon name="PaperPlane" class="ti-s"></x-icon></div><div class="col"><p class="dt">Email 발송</p><p class="dd">초안 검토 없이 send_email 호출</p></div></div>
+<x-connector class="arr-s"></x-connector>
+<p class="note grow">확인 없이 발송</p>
+</div>
+</div>
+</div>
+<aside>이제 Trace를 하나씩 읽으면서 무엇이 잘못됐는지 짧게 적습니다. 이것이 Open Coding이고, 적은 메모가 Open Code입니다. 여기서 coding은 프로그래밍이 아니라 데이터에 짧은 메모를 단다는 뜻입니다. 이 단계에서는 범주를 미리 정하지 않고, 원인 진단도 하지 않습니다. 사용자 입장에서 이상한 점만 적습니다. 문제 있는 Trace를 최소 20개 적었고 새 유형이 안 나오면 다음 단계로 넘어갑니다. 화면의 메모는 책의 Open Code를 한국어로 줄여 쓴 것입니다.</aside>
+</section>

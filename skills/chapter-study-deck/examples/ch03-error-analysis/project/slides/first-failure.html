@@ -1,0 +1,31 @@
+<section id="first-failure" data-transition="fade">
+<p class="eyebrow">3 · OPEN CODING</p>
+<h2 class="title">First Failure</h2>
+<p class="sub">Trace 하나에 실패가 여러 개일 때, 가장 먼저 발생한 실패 하나만 기록</p>
+<div class="stage">
+<div class="row jc">
+<div class="grp grp-col g24">
+<p class="tab" style="width:300px">Trace 1개 · 실패 3개</p>
+<div class="row g16">
+<p class="lbl">Upstream (앞 단계)</p>
+<x-connector class="arr-long"></x-connector>
+<p class="lbl">Downstream (뒤 단계)</p>
+</div>
+<div class="row g16">
+<div class="grp g-fail" style="width:440px">
+<p class="tab tab-fail" style="width:380px">First Failure = 기록 대상</p>
+<div class="node"><p class="step step-fail">1</p><div class="tile t-fail"><x-icon name="Database" class="ti"></x-icon></div><div class="cap2"><p class="nl">SQL Query</p><p class="ns">반려동물 필터 누락</p></div></div>
+</div>
+<x-connector class="arr" style="margin-bottom:32px"></x-connector>
+<div class="grp grp-dash g-mute g16">
+<p class="tab tab-mute" style="width:420px">뒤따른 실패 (증상) · 기록 제외</p>
+<div class="node node-w"><p class="step step-fail">2</p><div class="tile t-mute"><x-icon name="Home" class="ti"></x-icon></div><div class="cap2"><p class="nl">Listings</p><p class="ns">조건에 안 맞는 매물</p></div></div>
+<x-connector class="arr" style="margin-bottom:32px"></x-connector>
+<div class="node node-w"><p class="step step-fail">3</p><div class="tile t-mute"><x-icon name="PaperPlane" class="ti"></x-icon></div><div class="cap2"><p class="nl">Email</p><p class="ns">잘못된 추천</p></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside>Trace 하나에 문제가 여러 개 보이면 다 적어야 하느냐는 질문이 자주 나옵니다. 화면의 바깥 테두리가 Trace 하나이고, 그 안에 실패가 세 개 있습니다. 왼쪽이 앞 단계, 오른쪽이 뒤 단계입니다. 책의 답은 처음 보인 실패부터 적으라는 것입니다. 앞 단계에서 필터 하나가 빠지면 매물 목록도 틀리고 이메일도 틀립니다. 뒤의 둘은 첫 실패의 증상입니다. 첫 실패를 고치면 뒤의 증상도 대부분 함께 해결됩니다. 첫 실패에 집중하면 읽는 속도가 빨라지고, 같은 원인을 여러 번 세지 않게 됩니다.</aside>
+</section>

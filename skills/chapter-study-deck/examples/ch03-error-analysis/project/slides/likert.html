@@ -1,0 +1,29 @@
+<section id="likert" data-transition="fade">
+<p class="eyebrow">5 · ITERATION · PITFALLS</p>
+<h2 class="title">Likert Scale vs Binary</h2>
+<p class="sub">같은 응답 하나를 평가자 세 명(A · B · C)이 각자 평가한 경우</p>
+<div class="stage">
+<div class="col g24">
+<div style="display:grid; grid-template-columns:150px 725px 725px; gap:0px 32px">
+<div></div><p class="lk-h" style="background:#DD344C">Likert Scale 1–5</p><p class="lk-h" style="background:#3F8624">Binary · Yes / No</p>
+<p class="rowlbl">질문</p>
+<div class="lk-a"><p class="txt">“이 응답은 얼마나 유용한가?”</p></div>
+<div class="lk-b"><p class="txt">“Missing constraint(제약 누락)가 발생했는가?”</p></div>
+<p class="rowlbl">평가 항목</p>
+<div class="lk-a" style="gap:12px"><p class="dot">1</p><p class="dot">2</p><p class="dot">3</p><p class="dot">4</p><p class="dot">5</p></div>
+<div class="lk-b" style="gap:12px"><p class="chip" style="width:120px">Yes</p><p class="chip" style="width:120px">No</p></div>
+<p class="rowlbl">사람</p>
+<div class="lk-a"><p class="who">A</p><p class="who">B</p><p class="who">C</p></div>
+<div class="lk-b"><p class="who">A</p><p class="who">B</p><p class="who">C</p></div>
+<p class="rowlbl">평가</p>
+<div class="lk-a"><p class="score">2</p><p class="score">3</p><p class="score">4</p></div>
+<div class="lk-b"><p class="score">Yes</p><p class="score">Yes</p><p class="score">Yes</p></div>
+<p class="rowlbl">결과</p>
+<div class="lk-a"><p class="lbl-fail">상세한 rubric 없음 → 평가자 간 낮은 일치도</p></div>
+<div class="lk-b"><p class="lbl" style="color:#2D6A1A">Failure Mode별 판단 → 높은 재현성</p></div>
+</div>
+<p class="gloss"><b>rubric</b>: 점수마다 어떤 응답이 해당하는지 적어 둔 채점 기준표</p>
+</div>
+</div>
+<aside>초기 Labeling에서 1점부터 5점까지 매기는 Likert Scale을 쓰는 것도 흔하게 발생하는 실수입니다. 화면은 위에서부터 질문, 평가 항목, 사람, 평가, 결과 순서입니다. A, B, C는 서로 다른 평가자 세 명이고, 같은 응답 하나를 각자 평가한 것입니다. 자세한 채점 기준인 rubric이 없으면 같은 응답을 두고 평가자마다 점수가 달라지고, 그만큼 노이즈가 생깁니다. 특정 Failure Mode가 있었는지 없었는지 묻는 Binary 판단은 더 재현성 있는 라벨을 줍니다. 그래서 초기 라벨은 Failure Mode별 Binary로 붙입니다. 화면의 세 사람 점수는 설명을 위해 만든 예입니다.</aside>
+</section>

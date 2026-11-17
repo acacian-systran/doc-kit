@@ -1,0 +1,39 @@
+<section id="saturation" data-transition="fade">
+<p class="eyebrow">2 · TRACES</p>
+<h2 class="title">Saturation</h2>
+<p class="sub">포화: Trace를 더 읽어도 새 Failure Mode가 나오지 않는 지점</p>
+<div class="stage">
+<div class="row g48">
+<div style="position:relative; width:1000px; height:500px; flex:none">
+<svg aria-label="읽은 Trace 수가 늘수록 새 Failure Mode가 줄다가 40개 이후로는 더 나오지 않는 곡선" style="position:absolute; left:0; top:0" width="1000" height="500" viewBox="0 0 1000 500">
+<rect x="667" y="60" width="293" height="360" fill="#EAF3E3"/>
+<line x1="667" y1="60" x2="667" y2="420" stroke="#3F8624" stroke-width="3" stroke-dasharray="10 8"/>
+<line x1="80" y1="60" x2="80" y2="420" stroke="#232F3E" stroke-width="3" stroke-linecap="round"/>
+<line x1="80" y1="420" x2="960" y2="420" stroke="#232F3E" stroke-width="3" stroke-linecap="round"/>
+<line x1="373" y1="420" x2="373" y2="432" stroke="#232F3E" stroke-width="3"/>
+<line x1="667" y1="420" x2="667" y2="432" stroke="#232F3E" stroke-width="3"/>
+<line x1="960" y1="420" x2="960" y2="432" stroke="#232F3E" stroke-width="3"/>
+<path d="M 80 420 C 200 240 330 150 520 122 C 600 110 640 104 667 104 L 960 104" fill="none" stroke="#8C4FFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="667" cy="104" r="11" fill="#8C4FFF"/>
+</svg>
+<p class="axis" style="position:absolute; left:80px; top:8px; width:420px">발견한 Failure Mode 수</p>
+<p class="axis" style="position:absolute; left:60px; top:434px; width:40px; text-align:center">0</p>
+<p class="axis" style="position:absolute; left:343px; top:434px; width:60px; text-align:center">20</p>
+<p class="axis" style="position:absolute; left:637px; top:434px; width:60px; text-align:center">40</p>
+<p class="axis" style="position:absolute; left:930px; top:434px; width:60px; text-align:center">60</p>
+<p class="axis" style="position:absolute; left:400px; top:466px; width:240px; text-align:center">읽은 Trace 수</p>
+<p class="txt" style="position:absolute; left:690px; top:128px; width:260px; color:#2D6A1A">Saturation</p>
+<p class="axis" style="position:absolute; left:690px; top:174px; width:260px; color:#2D6A1A">마지막 Trace 20개</p>
+<p class="axis" style="position:absolute; left:690px; top:210px; width:260px; color:#2D6A1A">새 Failure Mode 0개</p>
+</div>
+<div class="col g24 grow">
+<p class="big">~100개</p>
+<p class="h3">처음 준비할 Trace 수 (권장 시작점)</p>
+<p class="lbl">정해진 개수는 없으나, 멈추는 기준은 Saturation 도달 여부</p>
+<div class="row g16"><div class="tile-s t-fail"><x-icon name="Warning" class="ti-s"></x-icon></div><div class="col"><p class="dt">Stop early (이른 중단)</p><p class="dd">→ Failure Mode 누락</p></div></div>
+<div class="row g16"><div class="tile-s t-mute"><x-icon name="Clock" class="ti-s"></x-icon></div><div class="col"><p class="dt">Continue too long (늦은 중단)</p><p class="dd">→ 새로운 정보 없이 의미 없는 반복</p></div></div>
+</div>
+</div>
+</div>
+<aside>Trace를 몇 개 읽어야 하느냐는 질문에 정해진 숫자는 없습니다. 약 100개가 합리적인 시작점입니다. 멈추는 기준은 Saturation, 곧 더 읽어도 새 Failure Mode가 안 나오는 지점입니다. 예를 들어 60개를 읽었는데 마지막 20개가 전부 이미 찾은 유형이면 Saturation에 가깝습니다. 단순한 앱은 일찍 도달하고, 도구가 많은 agent는 더 읽어야 합니다. 곡선 모양은 설명용 그림입니다.</aside>
+</section>

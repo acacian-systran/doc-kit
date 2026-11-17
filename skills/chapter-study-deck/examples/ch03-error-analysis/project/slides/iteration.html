@@ -1,0 +1,38 @@
+<section id="iteration" data-transition="fade">
+<p class="eyebrow">5 · ITERATION · PITFALLS</p>
+<h2 class="title">Taxonomy 다듬기</h2>
+<p class="sub">Trace를 더 읽으면서 Failure Mode 수정 (Merge · Split · Add)</p>
+<div class="stage">
+<div class="col g32">
+<div class="stretch g24">
+<div class="grp grp-col g-out g12 grow">
+<p class="tab tab-out" style="width:220px">Merge · 합치기</p>
+<div class="row g12"><p class="chip grow">너무 가벼운 어조</p><p class="chip grow">너무 공격적인 어조</p></div>
+<x-connector class="arr-d"></x-connector>
+<p class="chip chip-out">Inappropriate tone<br>부적절한 어조</p>
+</div>
+<div class="grp grp-col g-out g12 grow">
+<p class="tab tab-out" style="width:200px">Split · 나누기</p>
+<p class="chip">Hallucination</p>
+<x-connector class="arr-d"></x-connector>
+<p class="chip chip-out">Hallucinated listing metadata<br>지어낸 매물 정보</p>
+<p class="chip chip-out">Hallucinated user actions<br>요청하지 않은 행동</p>
+</div>
+<div class="grp grp-col g-out g12 grow">
+<p class="tab tab-out" style="width:170px">Add · 추가</p>
+<p class="note-s">“스프링필드” 매물 질문 → 다른 주의 결과 반환</p>
+<x-connector class="arr-d"></x-connector>
+<p class="chip chip-out">Location ambiguity<br>지명 모호성</p>
+</div>
+</div>
+<div class="col g12">
+<div class="row g16 jc">
+<p class="pill" style="align-self:center">반복 횟수</p>
+<p class="lbl">보통 2–3회 (1회 = Trace 검토 → Taxonomy 수정, 첫 분석 포함)</p>
+</div>
+<p class="lbl" style="text-align:center">그 뒤 새 데이터로 다시 하는 시점: 오류 수정 후 · 사용자 확대 후 · 새 사용 패턴 관찰 후</p>
+</div>
+</div>
+</div>
+<aside>Error Analysis는 한 번으로 끝나지 않습니다. 더 읽다 보면 Taxonomy를 고치게 됩니다. 서로 구분하기 어려운 범주는 합치고, 원인이 다른 것이 섞인 범주는 나누고, 처음에 없던 실패는 새로 넣습니다. 책의 예는 Springfield입니다. 같은 이름의 도시가 여러 주에 있는데 되묻지 않고 다른 주의 결과를 준 경우입니다. Trace를 검토하고 Taxonomy를 고치는 과정을 첫 분석까지 포함해 보통 두세 번 반복하고, 오류를 고쳤거나 사용자가 늘었을 때 새 데이터로 다시 합니다.</aside>
+</section>

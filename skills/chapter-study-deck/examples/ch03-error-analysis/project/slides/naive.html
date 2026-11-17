@@ -1,0 +1,31 @@
+<section id="naive" data-transition="fade">
+<p class="eyebrow">2 · TRACES</p>
+<h2 class="title">Naive Query 생성</h2>
+<p class="sub">LLM에게 Query를 바로 생성 요청하는 방식</p>
+<div class="stage">
+<div class="row g16 jc">
+<div class="col g12" style="width:380px">
+<p class="lbl">Prompt</p>
+<p class="q">“부동산 Assistant에 쓸 Query 50개를 만들어 줘”</p>
+</div>
+<x-connector class="arr1n"></x-connector>
+<div class="node node-n"><div class="tile t-llm"><x-icon name="Lightbulb" class="ti"></x-icon></div><p class="cap1">LLM</p></div>
+<x-connector class="arr1n"></x-connector>
+<div class="grp grp-col g-fail g12" style="width:580px">
+<p class="tab tab-fail" style="width:340px">Feature: 매물 검색 × 4</p>
+<p class="q-s">“샌프란시스코에서 집을 찾아 줘.”</p>
+<p class="q-s">“샌프란시스코에 있는 집을 보여 줘.”</p>
+<p class="q-s">“샌프란시스코에서 부동산 매물을 찾고 있어.”</p>
+<p class="q-s">“샌프란시스코 지역의 집을 찾아 줄 수 있어?”</p>
+</div>
+<div class="col g12" style="width:340px">
+<p class="lbl">Scenario Type 범위</p>
+<p class="chip chip-on">명확 (well-specified)</p>
+<p class="chip chip-dash">모호 (ambiguous)</p>
+<p class="chip chip-dash">범위 밖 (out-of-scope)</p>
+<p class="lbl-fail">점선: 해당 Query 없음 → 미검증</p>
+</div>
+</div>
+</div>
+<aside>가장 흔한 실수입니다. LLM에게 Query를 바로 만들어 달라고 하면 표현만 조금씩 다른 같은 Query가 나옵니다. 화면의 네 개는 책에 나온 예를 한국어로 옮긴 것인데, 전부 명확한 매물 검색입니다. 그래서 사용자가 모호하게 말하거나 범위 밖 요청을 했을 때의 실패는 이 Query로는 찾을 수 없습니다. 해결책은 Query를 바로 만들지 않고 중간 단계를 하나 넣는 것입니다.</aside>
+</section>

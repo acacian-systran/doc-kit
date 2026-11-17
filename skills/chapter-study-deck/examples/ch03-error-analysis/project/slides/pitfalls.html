@@ -1,0 +1,30 @@
+<section id="pitfalls" data-transition="fade">
+<p class="eyebrow">5 · ITERATION · PITFALLS</p>
+<h2 class="title">Common Pitfalls</h2>
+<div class="stage">
+<div style="display:grid; grid-template-columns:80px 640px 72px 80px 640px; gap:24px 16px; align-items:center">
+<div></div><p class="lbl">흔하게 발생할 수 있는 실수</p><div></div><div></div><p class="lbl">대안</p>
+<div class="tile-s t-fail"><x-icon name="Database" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">대표성 없는 데이터</p><p class="dd">예: 명확한 매물 검색 Query만 50개</p></div>
+<x-connector class="arr-s" style="width:72px"></x-connector>
+<div class="tile-s t-data"><x-icon name="Chat" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">현실적이고 다양한 Query</p><p class="dd">예: 모호한 요청, 처리 대상이 아닌 범위 밖 요청도 포함</p></div>
+<div class="tile-s t-fail"><x-icon name="Chart" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">Open Coding 생략, 일반 지표 사용</p><p class="dd">예: hallucination(환각) · verbosity(장황함) 점수부터 측정</p></div>
+<x-connector class="arr-s" style="width:72px"></x-connector>
+<div class="tile-s t-data"><x-icon name="Search" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">Trace부터 읽기</p><p class="dd">예: “불가능한 시간대 제안” 같은 우리 앱만의 실패 발견</p></div>
+<div class="tile-s t-fail"><x-icon name="Lock" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">Taxonomy 조기 고정</p><p class="dd">예: 처음 만든 Failure Mode 목록을 끝까지 유지</p></div>
+<x-connector class="arr-s" style="width:72px"></x-connector>
+<div class="tile-s t-data"><x-icon name="Wrench" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">데이터가 늘 때마다 수정</p><p class="dd">예: 나중에 발견한 지명 혼동 실패(스프링필드 사례) 추가</p></div>
+<div class="tile-s t-fail"><x-icon name="GraduationCap" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">Domain Expert 배제</p><p class="dd">예: 부동산을 모르는 사람에게 Labeling 외주</p></div>
+<x-connector class="arr-s" style="width:72px"></x-connector>
+<div class="tile-s t-data"><x-icon name="Users" class="ti-s"></x-icon></div>
+<div class="col"><p class="dt">전문가가 쓰기 쉬운 Labeling 화면 제공</p><p class="dd">예: Trace 옆에 Yes / No 버튼만 있는 화면</p></div>
+</div>
+</div>
+<aside>흔하게 발생할 수 있는 실수 네 가지와 대안입니다. 첫째, Query가 실제 사용의 다양성과 난이도를 반영하지 못하면 Trace에서 얻을 정보가 없습니다. 둘째, Open Coding을 생략하고 hallucination이나 verbosity 같은 일반 지표로 넘어가면 우리 앱 고유의 실패를 놓칩니다. 책은 불가능한 시간대에 집 보기를 제안하는 실패가 verbosity보다 훨씬 치명적이라고 예를 듭니다. 셋째, Taxonomy를 일찍 고정하면 불완전한 이해를 기준으로 평가가 굳어집니다. 넷째, Labeling에서 Domain Expert를 빼면 피상적이거나 틀린 라벨이 나옵니다. 전문가가 도구를 번거로워하면 더 단순한 화면을 만들어 줍니다. 화면의 예 가운데 Query 50개, 목록 유지, Yes / No 버튼 화면은 이해를 돕기 위해 제가 만든 것입니다. 다섯 번째는 다음 슬라이드에서 따로 설명합니다.</aside>
+</section>
