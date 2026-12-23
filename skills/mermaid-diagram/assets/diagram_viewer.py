@@ -24,15 +24,27 @@
 `%% 설명 <상자 id>: 글` 은 그 상자를 눌렀을 때 정보 칸 맨 위에만 나오는 부연이다(모델 · 개수 · 검사 목록처럼
 상자에 쓰면 덕지덕지해지는 것).
 
+동작 설명: `%% 동작 설명: <이 .mmd 기준 경로>.html` 줄을 두면 제목 아래에 그 페이지 링크가 붙는다
+(how-it-works 스킬로 만든 페이지). 파일이 없으면 알린다. 상자가 12개를 넘는데 이 줄이 없는 flowchart 도
+알린다 — 한 화면에 넣으면 글자를 읽을 수 없는 그림이다.
+
+덧붙인 페이지: 디렉터리의 `_page-<id>.html`(HTML 조각)은 위 막대에 버튼 하나로 붙는 전체 폭 페이지가 된다
+(주소 `#page-<id>`). 버튼 글자는 조각 맨 바깥 요소의 `data-title`, 없으면 첫 `<h2>`. 조각 안에서
+`data-g="용어집 키"` 는 그 행의 뜻을, `data-tip="글"` 은 그 글을 tooltip 으로 단다. `data-go="그림 key"`
+(+ `data-node="상자 id"`)는 그 그림 · 상자로 간다(뒤로 가기로 돌아옴). 조각의 `<script>` 는 그대로 돈다 —
+나중에 만든 요소에는 `viewerTerms(요소)`, 그림 이동은 `viewerGo(key, node)`. 없는 키 · 상자는 만들 때 알린다.
+
 디렉터리에 `_elements.md`(공유 요소 목록, elements_lint.py 참고)가 있으면 그 id 의 요소는
 "이 요소가 나오는 그림"을 모두 보여 주고, 목록 아래에 공유 요소 목록이 붙는다. 없으면 라벨
 글자가 같은 요소만 이어 준다.
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -40,6 +52,7 @@ import legend_page as lp  # noqa: E402
 import elements_lint as el  # noqa: E402
 
 MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+MAX_BOXES = 12  # 주석(note · warn)은 세지 않는다
 
 
 def route_key(stem, i, used):
@@ -234,6 +247,29 @@ def link(diagrams):
                     seen.add(t)
                     parent[t] = k
                     queue.append(t)
+    # 레벨: 제목이 L-1 · L0 · L1 … 로 시작하면, 처음 닿은 그림보다 바로 한 단계 위 레벨에서 들어오는 그림을
+    # 부모로 고른다. 예: L2 Gen-LLM 이 L-1 조건 그림에서 먼저 닿아도 L1 table 아래에 둔다.
+    level = {}
+    for d in diagrams:
+        lm = re.match(r"\s*L(-?\d+)\b", d["title"])
+        if lm:
+            level[d["key"]] = int(lm.group(1))
+    for d in order:
+        t = d["key"]
+        if t not in level or keyed[t].get("step_parent"):
+            continue
+        cur = parent[t]
+        if cur in level and level[cur] == level[t] - 1:
+            continue
+        for k in (x["key"] for x in order):
+            if level.get(k) == level[t] - 1 and t in outs[k] and not is_ancestor(t, k):
+                parent[t] = k
+                break
+    # 형제 순서: 부모 그림 안에서 그 그림으로 들어가는 상자가 나오는 순서(click · 펼침 주석 순서).
+    for d in diagrams:
+        p = parent[d["key"]]
+        seq = [t for ts in keyed[p]["drill"].values() for t in ts] if p else []
+        d["sib"] = seq.index(d["key"]) if d["key"] in seq else len(seq)
     for d in diagrams:
         d["parent"] = parent[d["key"]]
         for k in ("clicks", "step_of", "elabels"):
@@ -271,6 +307,17 @@ def main():
         if "skip_reason" in d:
             print(f"· 범례 없이 넣음 (flowchart 아님): {mmd.name}", file=sys.stderr)
             d.pop("skip_reason")
+        em = re.search(r"^%%\s*동작 설명:\s*(\S.*?)\s*$", mmd.read_text(encoding="utf-8"), re.M)
+        if em:
+            page = (mmd.parent / em.group(1)).resolve()
+            if page.is_file():
+                d["explain"] = quote(os.path.relpath(page, Path(a.out).resolve().parent).replace(os.sep, "/"))
+            else:
+                print(f"! 동작 설명 페이지 없음: {mmd.name} · {em.group(1)}", file=sys.stderr)
+        else:
+            boxes = sum(not n["note"] for n in d["nodes"].values())
+            if boxes > MAX_BOXES:
+                print(f"! 상자 {boxes}개: {mmd.name} — 요약 · 펼침으로 나누거나 how-it-works 로 동작 설명 페이지를 붙인다", file=sys.stderr)
         diagrams.append(d)
     for w in term_warns:
         print(f"! {w}", file=sys.stderr)
@@ -299,17 +346,43 @@ def main():
     while p.name.lower() in generic and p.parent != p:
         p = p.parent
     title = a.title or p.name
+    # 덧붙인 페이지 (_page-*.html)
+    pages, gloss_used = [], {}
+    for f in sorted(a.dir.glob("_page-*.html")):
+        html = f.read_text(encoding="utf-8")
+        pid = re.sub(r"[^A-Za-z0-9-]", "-", f.stem[len("_page-"):]) or f"p{len(pages)}"
+        m = re.search(r'data-title="([^"]+)"', html) or re.search(r"<h2[^>]*>(.*?)</h2>", html, re.S)
+        label = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else pid
+        # 정적 HTML 과 스크립트 문자열 양쪽에서 찾는다 (스크립트가 만드는 링크도 검사되게)
+        # 조각 스크립트가 키를 만들어 쓸 수 있게 용어집 전체를 싣는다(행 수백 개 수준). 글자 그대로 적힌 키만 검사한다
+        gloss_used.update({k: {"def": v["def"], "page": v["page"]} for k, v in glossary.items()})
+        for k in set(re.findall(r'data-g=\\?"([^"\\$]+)\\?"', html)):
+            if k not in glossary:
+                print(f"! {f.name}: 용어집에 없는 키 data-g=\"{k}\"", file=sys.stderr)
+        for k, n in set(re.findall(r'data-go=\\?"([^"\\$]+)\\?"(?:\s+data-node=\\?"([^"\\]+)\\?")?', html)):
+            d = next((x for x in diagrams if x["key"] == k), None)
+            if not d:
+                print(f"! {f.name}: 없는 그림 data-go=\"{k}\"", file=sys.stderr)
+            elif n and n not in d["nodes"]:
+                print(f"! {f.name}: {k} 에 없는 상자 data-node=\"{n}\"", file=sys.stderr)
+        pages.append((pid, label, html))
     data = {"title": title, "terms": lp.TERMS, "vocab": vocab, "diagrams": diagrams,
-            "elements": elements, "lint": lint_msgs}
+            "elements": elements, "lint": lint_msgs, "glossary": gloss_used}
     tpl = lp.inline_shared((HERE / "viewer.template.html").read_text(encoding="utf-8"))
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     out = tpl.replace("/*DATA*/", js, 1).replace("{{TITLE}}", title.replace("<", ""), 1)
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+    out = out.replace("<!--PAGE_BTNS-->", "".join(
+        f'<button class="btn page-btn" type="button" data-page="{pid}" aria-pressed="false">{esc(lb)}</button>' for pid, lb, _ in pages), 1)
+    out = out.replace("<!--PAGES-->", "".join(
+        f'<section class="xpage" data-page="{pid}" hidden>\n{h}\n</section>\n' for pid, _, h in pages), 1)
     Path(a.out).write_text(out, encoding="utf-8")
     roots = sum(1 for d in diagrams if not d["parent"])
     drills = sum(len(d["drill"]) for d in diagrams)
     nterm = sum(len(d.get("terms", [])) for d in diagrams)
     gl = f" · 용어 {nterm}개 ({gpath.name})" if glossary else ""
-    print(f"→ {a.out}  (그림 {len(diagrams)}장 · 맨 위 {roots}장 · 들어가는 상자 {drills}개 · 공유 요소 {len(elements)}개{gl})")
+    pg = f" · 페이지 {len(pages)}개" if pages else ""
+    print(f"→ {a.out}  (그림 {len(diagrams)}장 · 맨 위 {roots}장 · 들어가는 상자 {drills}개 · 공유 요소 {len(elements)}개{gl}{pg})")
 
 
 if __name__ == "__main__":

@@ -56,6 +56,15 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .ti { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; line-height: 1.4; }
 .ti:hover { background: var(--accent-soft); }
 .ti[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.tctl { display: flex; gap: 4px; padding: 2px 6px 8px; }
+.tctl .btn { padding: 2px 8px; font-size: 0.8rem; }
+.trow2 { display: flex; align-items: flex-start; gap: 2px; }
+.trow2 .ti { flex: 1; min-width: 0; }
+.tw { flex: none; width: 20px; height: 26px; margin-left: -4px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 4px; display: grid; place-items: center; }
+.tw::before { content: "▾"; font-size: 0.85rem; transition: transform .12s; }
+.tw[aria-expanded="false"]::before { transform: rotate(-90deg); }
+.tw:hover { background: var(--accent-soft); color: var(--fg); }
+.tw:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .elist-h { font-weight: 700; padding: 4px 6px; margin: 14px 0 2px; border-top: 1px solid var(--line); padding-top: 12px; }
 .elist-h span { font-weight: 400; color: var(--muted); }
 .ti small { color: var(--muted); margin-left: 4px; }
@@ -64,6 +73,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 0.85rem; color: var(--muted); }
 .crumbs button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
 .stage-head h2 { font-size: 1.2rem; }
+.stage-head .explain { color: var(--accent); font-weight: 700; margin-right: 12px; }
 .stage-head p { color: var(--muted); margin-top: 2px; }
 .canvas { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 420px; height: calc(100vh - 190px); overflow: hidden; touch-action: none; cursor: grab; }
 .canvas.dragging { cursor: grabbing; }
@@ -110,7 +120,9 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .canvas svg.focusing .node:not(.hl), .canvas svg.focusing .edgePaths path:not(.hl), .canvas svg.focusing .edgeLabel:not(.hl), .canvas svg.focusing .cluster:not(.hl) { opacity: 0.14; }
 .canvas .node, .canvas .edgePaths path, .canvas .edgeLabel { transition: opacity .15s; }
 .canvas .node.hl .label-container, .canvas .node.hl path, .canvas .node.hl polygon, .canvas .node.hl rect, .canvas .cluster.hl rect { filter: drop-shadow(0 0 3px #D97706) drop-shadow(0 0 1px #D97706); }
-#vocab { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; max-width: 1080px; margin: 0 auto; }
+#vocab, .xpage { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; max-width: 1080px; margin: 0 auto; }
+.xpage { max-width: 1240px; overflow-x: clip; }
+.page-btn[aria-pressed="true"], #vocab-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .vpanel .row { grid-template-columns: 72px minmax(0, 1fr); }
 .vpanel .row .tile svg { width: 68px; }
 @media (max-width: 1100px) {
@@ -145,12 +157,13 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
     <div class="results" id="results" hidden></div>
   </div>
   <span class="lintbadge" id="lintbadge" tabindex="0" hidden></span>
-  <button class="btn" id="vocab-btn" type="button" aria-pressed="false">기호 전체</button>
+  <!--PAGE_BTNS--><button class="btn" id="vocab-btn" type="button" aria-pressed="false">기호 전체</button>
 </header>
 
 <div class="vmain" id="vmain">
   <details class="vlist" id="vlist" open>
     <summary id="vlist-sum"></summary>
+    <div class="tctl"><button class="btn" type="button" id="t-open">모두 펴기</button><button class="btn" type="button" id="t-close">모두 접기</button></div>
     <ul class="tree" id="tree"></ul>
     <div id="elist" hidden>
       <p class="elist-h">공유 요소 <span id="elist-n"></span></p>
@@ -171,7 +184,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
       <div class="zoom">
         <button class="btn" type="button" id="z-in" aria-label="확대">+</button>
         <button class="btn" type="button" id="z-out" aria-label="축소">−</button>
-        <button class="btn" type="button" id="z-fit">맞춤</button>
+        <button class="btn" type="button" id="z-read" title="글자가 읽히는 크기로 그림 위쪽부터">읽기</button>
+        <button class="btn" type="button" id="z-fit" title="그림 전체를 한 화면에">전체</button>
         <button class="btn" type="button" id="io-btn" aria-pressed="true" title="선 위의 입출력 라벨을 보이거나 숨긴다. 갈래 라벨(예 · 아니오)은 늘 보인다">입출력</button>
       </div>
       <div class="canvas-hint">휠: 확대 · 끌기: 이동 · 상자 누르기: 정보 · <b>+</b> 표시 상자 두 번 누르기: 들어가기 · 칸 경계 끌기: 폭</div>
@@ -191,6 +205,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 </div>
 
 <section id="vocab" class="part" hidden></section>
+<!--PAGES-->
 
 <script>
 const DATA = /*DATA*/;
@@ -210,10 +225,23 @@ const kids = {};
 // 위 그림 사슬이 맨 위에 닿지 않으면(고리 · 없는 키) 그 그림은 맨 위 줄에 둔다. 목록에서 빠지지 않게.
 const reachesTop = d => { const w = new Set(); for (let k = d.parent; k; k = byKey[k] && byKey[k].parent) { if (!byKey[k] || w.has(k)) return false; w.add(k); } return true; };
 D.forEach(d => { (kids[(d.parent && reachesTop(d)) ? d.parent : ''] ||= []).push(d); });
-const treeHTML = (pk) => (kids[pk] || []).map(d =>
-  `<li><button class="ti" type="button" data-key="${d.key}">${esc(d.title)}</button>${kids[d.key] ? `<ul>${treeHTML(d.key)}</ul>` : ''}</li>`).join('');
+// 형제는 부모 그림에서 들어가는 상자 순서대로(sib). 없으면 원래 순서.
+Object.values(kids).forEach(a => a.sort((x, y) => (x.sib ?? 1e9) - (y.sib ?? 1e9)));
+// 하위 그림이 있는 줄은 ▾ 단추로 접고 편다. 처음에는 모두 펴 있다.
+const treeHTML = (pk) => (kids[pk] || []).map(d => kids[d.key]
+  ? `<li class="tnode"><div class="trow2"><button class="tw" type="button" aria-expanded="true" aria-label="하위 그림 접기" data-tw="${d.key}"></button><button class="ti" type="button" data-key="${d.key}">${esc(d.title)}</button></div><ul>${treeHTML(d.key)}</ul></li>`
+  : `<li><button class="ti" type="button" data-key="${d.key}">${esc(d.title)}</button></li>`).join('');
 $('tree').innerHTML = treeHTML('');
-$('tree').addEventListener('click', e => { const b = e.target.closest('.ti'); if (b) go(b.dataset.key); });
+const setOpen = (tw, open) => { tw.setAttribute('aria-expanded', String(open)); tw.setAttribute('aria-label', open ? '하위 그림 접기' : '하위 그림 펴기'); tw.closest('li').querySelector(':scope > ul').hidden = !open; };
+$('tree').addEventListener('click', e => {
+  const tw = e.target.closest('.tw'); if (tw) { setOpen(tw, tw.getAttribute('aria-expanded') !== 'true'); return; }
+  const b = e.target.closest('.ti'); if (b) go(b.dataset.key);
+});
+const allTw = open => $('tree').querySelectorAll('.tw').forEach(tw => setOpen(tw, open));
+$('t-open').addEventListener('click', () => allTw(true));
+$('t-close').addEventListener('click', () => allTw(false));
+// 지금 보는 그림이 접힌 줄 안에 있으면 그 위 줄들을 편다.
+const revealInTree = key => { let li = $('tree').querySelector(`.ti[data-key="${key}"]`)?.closest('li'); while (li && (li = li.parentElement.closest('li.tnode'))) setOpen(li.querySelector(':scope > .trow2 > .tw'), true); };
 const EL = DATA.elements || {};
 const elIds = Object.keys(EL).filter(id => EL[id].uses.length);
 const nStems = id => new Set(EL[id].uses.map(u => u[0])).size;
@@ -237,13 +265,15 @@ let cur = null, fig = null, nodeEl = {}, sel = null, view = null, base = null;
 function go(key, nodeId) {
   const d = byKey[key] || D[0];
   if (location.hash !== '#' + d.key) history.replaceState(null, '', '#' + d.key);
-  showVocab(false);
+  showVocab(false); showPage(null); $('vmain').hidden = false;
   if (cur !== d) { cur = d; draw(); }
   select(nodeId || null);
+  if (nodeId) reveal(nodeId);
 }
 
 function draw() {
   const d = cur;
+  revealInTree(d.key);
   document.querySelectorAll('.ti').forEach(b => b.setAttribute('aria-current', String(b.dataset.key === d.key)));
   // 지나온 길
   // 위 그림 사슬. 데이터에 고리가 있어도 멈추지 않게 지나온 그림을 기억한다.
@@ -253,6 +283,7 @@ function draw() {
   $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.key));
   $('d-title').innerHTML = markTerms(d.title, d.terms);
   $('d-question').innerHTML = d.question ? `답하는 질문: ${markTerms(d.question, d.terms)}` : '';
+  if (d.explain) $('d-question').insertAdjacentHTML('afterbegin', `<a class="explain" href="${esc(d.explain)}">동작 설명 페이지</a>`);
   // 그림
   $('canvas').querySelectorAll(':scope > svg').forEach(s => s.remove());
   $('canvas').insertAdjacentHTML('afterbegin', d.svg);
@@ -261,8 +292,7 @@ function draw() {
   fig.removeAttribute('width'); fig.removeAttribute('height'); fig.style.maxWidth = 'none';
   fig.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   const vb = fig.viewBox.baseVal;
-  base = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; view = { ...base }; applyView();
-  nodeEl = nodeMapOf(fig);
+  base = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; nodeEl = nodeMapOf(fig); readView();
   Object.entries(nodeEl).forEach(([id, g]) => {
     if (!g.classList.contains('node')) return;
     g.addEventListener('click', ev => { if (moved) return; ev.stopPropagation(); select(id); });
@@ -288,9 +318,34 @@ function addBadge(g) {
 }
 
 // 확대 · 이동
+// 처음 크기: 한 화면에 넣으면 글자(16px)가 12px 아래로 줄어드는 그림은 읽히는 크기로 위쪽부터 보인다
+const READ = 0.75, READ_MAX = 0.85;
+let autoView = true;  // 사용자가 확대 · 이동하기 전에는 칸 크기가 바뀔 때 다시 맞춘다
+function readView() {
+  autoView = true;
+  const W = $('canvas').clientWidth, H = $('canvas').clientHeight;
+  if (!W || !H || Math.min(W / base.w, H / base.h) >= READ) { view = { ...base }; applyView(); return; }
+  const s = Math.min(READ_MAX, Math.max(READ, W / base.w)), w = W / s, h = H / s;
+  let x = base.x + (base.w - w) / 2;
+  if (base.w > w) {  // 폭도 넘치면 맨 위 상자를 가운데에
+    const m = fig.getScreenCTM(), tops = Object.values(nodeEl).filter(g => g.classList.contains('node')).map(g => g.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+    if (m && tops[0]) x = Math.min(base.x + base.w - w, Math.max(base.x, (tops[0].left + tops[0].width / 2 - m.e) / m.a - w / 2));
+  }
+  view = { x, y: base.h > h ? base.y - 48 / s : base.y + (base.h - h) / 2, w, h }; applyView();
+}
+// 고른 상자가 화면 밖이면 가운데로
+function reveal(id) {
+  const g = nodeEl[id]; if (!g) return;
+  const r = g.getBoundingClientRect(), c = $('canvas').getBoundingClientRect();
+  if (r.top >= c.top && r.bottom <= c.bottom && r.left >= c.left && r.right <= c.right) return;
+  const p = toUser(r.left + r.width / 2, r.top + r.height / 2);
+  view.x = p.x - view.w / 2; view.y = p.y - view.h / 2; autoView = false; applyView();
+}
+new ResizeObserver(() => { if (fig && autoView) readView(); }).observe($('canvas'));
 function applyView() { fig.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
 function toUser(cx, cy) { const p = fig.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(fig.getScreenCTM().inverse()); }
 function zoomAt(k, cx, cy) {
+  autoView = false;
   const w = Math.min(base.w * 3, Math.max(base.w / 8, view.w * k)); k = w / view.w;
   const p = cx === undefined ? { x: view.x + view.w / 2, y: view.y + view.h / 2 } : toUser(cx, cy);
   view = { x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w: view.w * k, h: view.h * k }; applyView();
@@ -301,7 +356,7 @@ try { ioOn = localStorage.getItem('viewer-io') !== 'off'; } catch (e) {}
 const setIo = on => { ioOn = on; $('canvas').classList.toggle('io-off', !on); $('io-btn').setAttribute('aria-pressed', String(on)); try { localStorage.setItem('viewer-io', on ? 'on' : 'off'); } catch (e) {} };
 $('io-btn').onclick = () => setIo(!ioOn);
 setIo(ioOn);
-$('z-in').onclick = () => zoomAt(1 / 1.3); $('z-out').onclick = () => zoomAt(1.3); $('z-fit').onclick = () => { view = { ...base }; applyView(); };
+$('z-in').onclick = () => zoomAt(1 / 1.3); $('z-out').onclick = () => zoomAt(1.3); $('z-fit').onclick = () => { autoView = false; view = { ...base }; applyView(); }; $('z-read').onclick = readView;
 let drag = null, moved = false;
 $('canvas').addEventListener('pointerdown', e => {
   if (e.target.closest('.zoom')) return;
@@ -312,7 +367,7 @@ window.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!moved && Math.hypot(dx, dy) < 4) return;
-  moved = true; $('canvas').classList.add('dragging');
+  moved = true; autoView = false; $('canvas').classList.add('dragging');
   view.x = drag.v.x - dx * drag.s; view.y = drag.v.y - dy * drag.s; applyView();
 });
 window.addEventListener('pointerup', () => { drag = null; $('canvas').classList.remove('dragging'); setTimeout(() => moved = false, 0); });
@@ -438,9 +493,40 @@ document.querySelectorAll('.ptabs .tab').forEach(t => t.onclick = () => setPanel
 
 // 기호 전체
 function showVocab(on) {
+  if (on) showPage(null, true);
   $('vocab').hidden = !on; $('vmain').hidden = on; $('vocab-btn').setAttribute('aria-pressed', String(on));
   if (on && location.hash !== '#vocab') history.replaceState(null, '', '#vocab');
 }
+// 덧붙인 페이지 (그림 디렉터리의 _page-*.html). 위 막대 버튼 하나에 페이지 하나, 주소는 #page-<id>
+const PAGES = [...document.querySelectorAll('section.xpage')];
+function showPage(id, keepVocab) {
+  PAGES.forEach(s => { s.hidden = s.dataset.page !== id; });
+  document.querySelectorAll('.page-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.page === id)));
+  if (!id) return;
+  $('vmain').hidden = true; $('vocab').hidden = true; $('vocab-btn').setAttribute('aria-pressed', 'false');
+  if (location.hash !== '#page-' + id) history.replaceState(null, '', '#page-' + id);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.page-btn').forEach(b => b.onclick = () => {
+  if (b.getAttribute('aria-pressed') === 'true') { showPage(null); $('vmain').hidden = false; go(cur ? cur.key : D[0].key); }
+  else showPage(b.dataset.page);
+});
+// 페이지 안: data-g="용어집 키" 는 그 행의 뜻을, data-tip 은 적힌 글을 tooltip 으로. data-go="그림 key" (+ data-node) 는 그 그림으로.
+// 그림으로 갈 때는 주소를 쌓아 브라우저 뒤로 가기로 페이지에 돌아온다.
+const GL = DATA.glossary || {};
+window.viewerGlossary = GL;
+window.viewerTerms = root => root.querySelectorAll('[data-g], [data-tip]').forEach(e => {
+  if (e.classList.contains('term')) return;
+  const g = e.dataset.g && GL[e.dataset.g];
+  if (g && !e.dataset.tip) e.dataset.tip = g.def + (g.page ? ` (${g.page})` : '');
+  if (!e.dataset.tip) return;
+  e.classList.add('term'); if (!e.hasAttribute('tabindex')) e.tabIndex = 0;
+});
+window.viewerGo = (key, node) => { if (!byKey[key]) return; history.pushState(null, '', '#' + key); go(key, node); window.scrollTo(0, 0); };
+PAGES.forEach(s => {
+  window.viewerTerms(s);
+  s.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); window.viewerGo(a.dataset.go, a.dataset.node); } });
+});
 $('vocab-btn').onclick = () => { const on = $('vocab').hidden; showVocab(on); if (!on) go(cur ? cur.key : D[0].key); };
 
 // 칸 접기 · 폭 (보는 사람 브라우저에만 저장)
@@ -510,6 +596,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.search')) $('r
 function route() {
   const h = location.hash.slice(1);
   if (h === 'vocab') { showVocab(true); return; }
+  if (h.startsWith('page-') && PAGES.some(s => s.dataset.page === h.slice(5))) { showPage(h.slice(5)); return; }
   go(byKey[h] ? h : (kids[''] || D)[0].key);
 }
 window.addEventListener('hashchange', route);

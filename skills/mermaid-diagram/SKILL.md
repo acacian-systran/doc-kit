@@ -1,6 +1,6 @@
 ---
 name: mermaid-diagram
-description: Draw architecture, pipeline, sequence, state, ER and schedule diagrams as Mermaid source (.mmd) that renders natively in GitHub · Notion · mermaid.ai and to SVG via mermaid-cli, using a fixed Korean visual vocabulary — shape means storage kind, color means role — so structure reads before labels. Starts from a brief (diagram type + question + key elements, the prompt structure Mermaid AI recommends) so a request can be turned into a template fill-in. Use whenever the user wants a system diagram, data-flow or pipeline diagram, module or runtime/infra diagram, call sequence, state machine, ER diagram, gantt/일정표, or asks to 아키텍처 그림·다이어그램·구조도·플로우·순서도·상태도·ERD·mermaid·머메이드 를 그려달라, and when revising or reviewing existing .mmd files or ```mermaid blocks, or setting up a docs/diagrams directory. Also builds a 그림 읽는 법 page for people new to the vocabulary — every shape, color, line and container with its meaning, plus an optional tab on one diagram the user picks where hovering an item lights up only the boxes and lines that use it — when someone asks 이 그림 어떻게 읽어 · 기호 뜻 · 범례 · 그림 읽는 법 · 읽는 법 페이지 · legend. Also builds a web viewer for a whole diagram directory (list tree, zoom and pan, double-click a box to open the diagram that expands it, element info, per-diagram legend highlight, search) when someone asks 그림 뷰어 · 다이어그램 뷰어 · 그림 웹으로 보기 · 그림들 한 번에 둘러보기 · Structurizr 처럼. Provides the palette, six templates, the grammar with its parser pitfalls, a render script, the legend-page generator, the diagram viewer generator, and the conventions for the diagram directory's README. For a one-off figure for slides, a paper or a review whose layout is placed by hand (icon tiles, a clockwise loop, inputs above and outputs below), or one checked step by step against the code it describes, use icon-flow-figure instead; for a quick picture inside a chat answer, use explain-ladder.
+description: Draw architecture, pipeline, sequence, state, ER and schedule diagrams as Mermaid source (.mmd) that renders natively in GitHub · Notion · mermaid.ai and to SVG via mermaid-cli, using a fixed Korean visual vocabulary — shape means storage kind, color means role — so structure reads before labels. Starts from a brief (diagram type + question + key elements, the prompt structure Mermaid AI recommends) so a request can be turned into a template fill-in. Use whenever the user wants a system diagram, data-flow or pipeline diagram, module or runtime/infra diagram, call sequence, state machine, ER diagram, gantt/일정표, or asks to 아키텍처 그림·다이어그램·구조도·플로우·순서도·상태도·ERD·mermaid·머메이드 를 그려달라, and when revising or reviewing existing .mmd files or ```mermaid blocks, or setting up a docs/diagrams directory. Also builds a 그림 읽는 법 page for people new to the vocabulary — every shape, color, line and container with its meaning, plus an optional tab on one diagram the user picks where hovering an item lights up only the boxes and lines that use it — when someone asks 이 그림 어떻게 읽어 · 기호 뜻 · 범례 · 그림 읽는 법 · 읽는 법 페이지 · legend. Also builds a web viewer for a whole diagram directory (list tree, zoom and pan, double-click a box to open the diagram that expands it, element info, per-diagram legend highlight, search) when someone asks 그림 뷰어 · 다이어그램 뷰어 · 그림 웹으로 보기 · 그림들 한 번에 둘러보기 · Structurizr 처럼. Also builds a playback page that runs a flowchart step by step on real data (▶ play, scrub, step list; the current box and edge light up on the rendered diagram, a side panel shows the live state such as a queue or processed set, and any move the diagram has no edge for is flagged as a path missing from the diagram) when someone asks 재생 · 그림 재생 · 재생기 · 한 단계씩 돌려 보기 · 단계 재생 · 시뮬레이션으로 보여줘 · 알고리즘 따라가기 · step through this diagram. Provides the palette, six templates, the grammar with its parser pitfalls, a render script, the legend-page generator, the diagram viewer generator, the playback-page generator, and the conventions for the diagram directory's README. For a one-off figure for slides, a paper or a review whose layout is placed by hand (icon tiles, a clockwise loop, inputs above and outputs below), or one checked step by step against the code it describes, use icon-flow-figure instead; for a quick picture inside a chat answer, use explain-ladder; to explain how a process works to a first-time reader by following one example, use how-it-works.
 ---
 
 # Mermaid 다이어그램
@@ -16,6 +16,7 @@ description: Draw architecture, pipeline, sequence, state, ER and schedule diagr
 | `references/brief.md` | 요청 → 브리프(유형 + 질문 + 핵심 요소) → 템플릿. **그리기 전에 채운다** |
 | `references/grammar.md` | 어휘 표, 배치 규칙, 그림을 언제 나누나, 유형별 문법 요점, **파서 함정 표** |
 | `references/diagrams-readme.md` | 그림 디렉터리 README 에 무엇을 적나 |
+| `references/play.md` | 그림 재생 페이지 — sim.js 계약 · 규칙 · 확인 목록 |
 | `assets/_palette.mmd` | classDef 한 벌. 각 그림 끝에 마커 블록으로 들어간다 |
 | `assets/_template-flow.mmd` | 단계의 사슬. 기본형 |
 | `assets/_template-container.mmd` | 중첩 경계 + elk. 상자 20개 이상 · 배포 경계가 여럿일 때 |
@@ -33,6 +34,9 @@ description: Draw architecture, pipeline, sequence, state, ER and schedule diagr
 | `assets/diagram_viewer.py` | 그림 디렉터리 하나를 둘러보는 뷰어(HTML 한 장) 생성기 |
 | `assets/viewer.template.html` | 뷰어의 틀 |
 | `assets/legend.shared.css` · `legend.shared.js` | 읽는 법 페이지와 뷰어가 함께 쓰는 스타일 · 그리기 도구. 두 생성기가 인라인한다 |
+| `assets/play_page.py` | 그림 재생 페이지 생성기. sim 을 node 로 돌려 검사한 뒤 만든다 |
+| `assets/play.template.html` · `play.core.js` | 재생 페이지의 틀 · 단계를 그림에 맞춰 푸는 공용 함수(검사도 같은 것을 쓴다) |
+| `assets/play-example/` | 예: RIGOR FK-BFS 를 eGov DDL 로 돌린 재생(`sim.js` · 그림 2장 · 만든 페이지) |
 
 템플릿마다 `.svg` 가 옆에 있다. 파일을 열지 않고도 뼈대가 어떻게 생겼는지 볼 수 있다.
 
@@ -200,5 +204,34 @@ python3 <스킬 경로>/assets/diagram_viewer.py <그림 디렉터리> -o <그�
 막대에 "요소 검사 N건"이 뜬다. 목록에 없는 상자는 라벨 글자가 같을 때만 다른 그림과
 이어진다. flowchart 가 아닌 그림은 보기만 되고 요소 정보와 범례가 없다.
 
+**처음 크기.** 한 화면에 넣으면 글자가 12px 아래로 줄어드는 그림은 읽히는 크기로 위쪽부터 보인다. 전체 모양은
+**전체** 버튼, 돌아오기는 **읽기** 버튼이다. 상자가 12개를 넘는 flowchart 는 생성기가 알린다(각주는 세지 않는다) —
+요약 · 펼침으로 나누거나 동작 설명 페이지를 붙인다.
+
+**동작 설명 페이지.** 그림은 구조를 찾는 지도라 처음 보는 사람에게는 어렵다. `how-it-works` 스킬로 만든 페이지가
+있으면 `.mmd` 머리말에 `%% 동작 설명: <이 파일 기준 경로>.html` 을 적는다. 그림 제목 아래에 링크가 생긴다.
+
 `.mmd` 를 고치면 다시 렌더하고 뷰어도 다시 만든다. 만든 뷰어는 그림 디렉터리 README 에
 링크한다. 읽는 법 페이지(7절)를 제안하는 때에, 그림이 세 장 이상이면 뷰어도 함께 제안한다.
+
+## 9. 그림 재생 페이지
+
+flowchart 그림을 실제 데이터로 한 단계씩 돌려 보이는 HTML 한 장이다. 위에 ⏮ ◀ ▶ 재생 ▶| · 속도 ·
+단계 막대, 그 아래 지금 단계 설명(역할 표 · 값 줄 · 근거), 왼쪽 상태 칸(작은 그래프 · 줄), 오른쪽
+렌더한 그림(지금 상자 · 지나는 선이 켜짐, 확대 · 축소 · 따라가기), 맨 아래 전체 단계 목록.
+
+```bash
+python3 <스킬 경로>/assets/play_page.py --fig <그림>-step1.mmd --fig <그림>-step2.mmd \
+    --sim sim.js --data 이름=근거파일 -o <그림>-재생.html
+```
+
+- **단계는 손으로 적지 않는다.** `sim.js` 가 근거 파일을 읽어 알고리즘을 돌리며 `play.step({ node, title, … })`
+  을 부른다. 계약 · 규칙은 `references/play.md`, 예는 `assets/play-example/sim.js`.
+- **선은 자동이다.** 앞 단계 상자 → 이 단계 상자 선이 그림에 있으면 켜지고, 없으면 "그림에 없는 길"
+  (붉은 점선)이 된다. 생성기가 그 목록을 찍는다 — **사용자에게 보고하고**, 그림을 고칠지 묻는다.
+- 그림은 렌더한 `.svg` 그대로 쓴다. 다시 그리지 않는다. `.mmd` 를 고치면 렌더 → 재생 페이지 다시 생성.
+
+**먼저 제안하는 때.** 그린 그림에 반복(마름모에서 앞으로 돌아가는 선)이나 큐 · 상태 변화가 있고,
+돌려 볼 실제 데이터(스키마 · 실행 로그 · 예시 입력)가 프로젝트에 있을 때 한 줄로 제안한다 —
+"이 그림을 실제 데이터로 한 단계씩 돌려 보는 재생 페이지를 만들 수 있다."
+

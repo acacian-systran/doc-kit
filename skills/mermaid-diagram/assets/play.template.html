@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<style>
+/* 배치: 위 조작 막대(sticky) → 지금 단계 설명 → [상태 칸 | 그림 칸] → 전체 단계 목록 → 근거
+   페이지 클래스는 모두 pl- 로 시작한다 — mermaid classDef 이름(step · file · table …)과 겹치면 그림 색이 바뀐다 */
+:root {
+  --bg: #F3F5F7; --surface: #FFFFFF; --ink: #1C2630; --muted: #5D6975; --rule: #D3D9E0; --rule-strong: #8C97A3;
+  --accent: #1F5FA8; --accent-soft: #E1EBF7; --on-accent: #FFFFFF;
+  --judge: #A86400; --judge-soft: #FBEBD2;
+  --done: #2C3845; --on-done: #F3F5F7;
+  --gap: #B0372B; --gap-soft: #FBE7E4; --ok: #2E7D4F;
+  --fig-bg: #FFFFFF; --fig-on: #1F5FA8; --fig-gap: #B0372B;
+  --f-body: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171D; --surface: #1A2129; --ink: #E3E8ED; --muted: #98A4B0; --rule: #2D3742; --rule-strong: #6C7885;
+    --accent: #7FB0E8; --accent-soft: #1E3149; --on-accent: #0E1620;
+    --judge: #F0A640; --judge-soft: #3A2A12;
+    --done: #C9D2DB; --on-done: #12171D;
+    --gap: #F07A6C; --gap-soft: #3A1E1B; --ok: #6CC495;
+    --fig-bg: #E9EDF1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171D; --surface: #1A2129; --ink: #E3E8ED; --muted: #98A4B0; --rule: #2D3742; --rule-strong: #6C7885;
+  --accent: #7FB0E8; --accent-soft: #1E3149; --on-accent: #0E1620;
+  --judge: #F0A640; --judge-soft: #3A2A12;
+  --done: #C9D2DB; --on-done: #12171D;
+  --gap: #F07A6C; --gap-soft: #3A1E1B; --ok: #6CC495;
+  --fig-bg: #E9EDF1; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6; }
+.pl-wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { margin: 0; line-height: 1.3; text-wrap: balance; }
+h1 { font-size: 1.35rem; font-weight: 700; }
+h2 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
+p { margin: 0; }
+code, .pl-mono { font-family: var(--f-mono); }
+header.pl-top { padding-block: 22px 10px; display: grid; gap: 6px; }
+header.pl-top p { color: var(--muted); max-width: 80ch; }
+.pl-terms { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.88rem; color: var(--muted); }
+.pl-term { border-bottom: 1px dotted currentColor; cursor: help; position: relative; color: var(--ink); font-family: var(--f-mono); }
+.pl-term::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: min(300px, 72vw); white-space: normal; word-break: keep-all; background: var(--ink); color: var(--bg); font-family: var(--f-body); font-size: 0.82rem; line-height: 1.5; padding: 7px 10px; border-radius: 6px; pointer-events: none; display: none; }
+.pl-term:hover::after, .pl-term:focus::after { display: block; }
+/* 숨긴 tooltip 이 폭에 들어가 모바일에서 가로 스크롤이 생기지 않게 display 로 끈다 */
+.pl-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.pl-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.pl-bar .pl-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 10px; }
+.pl-btn { font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; min-width: 40px; }
+.pl-btn:hover { border-color: var(--rule-strong); }
+.pl-btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pl-btn.pl-play { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; min-width: 92px; }
+.pl-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+select { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 5px 8px; }
+.pl-scrub { flex: 1 1 220px; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.pl-scrub input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.pl-count { font-family: var(--f-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.pl-now { margin-top: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 18px; display: grid; gap: 8px; }
+.pl-now.pl-isgap { border-color: var(--gap); box-shadow: inset 4px 0 0 var(--gap); }
+.pl-who { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; }
+.pl-who:empty { display: none; }
+.pl-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--rule); font-family: var(--f-mono); font-size: 0.82rem; }
+.pl-pill b { font-family: var(--f-body); font-weight: 600; }
+.pl-pill.cur { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pl-pill.look { background: var(--judge-soft); border-color: var(--judge); }
+.pl-pill.none { color: var(--muted); border-style: dashed; }
+#pl-title { font-size: 1.15rem; font-weight: 700; }
+#pl-lines { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
+#pl-lines:empty { display: none; }
+#pl-lines li { font-family: var(--f-mono); font-size: 0.9rem; overflow-wrap: anywhere; }
+#pl-lines li.pl-prose { font-family: var(--f-body); font-size: 0.95rem; }
+.pl-ok { color: var(--ok); font-weight: 600; } .pl-no { color: var(--gap); font-weight: 600; }
+.pl-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; color: var(--muted); }
+.pl-meta .pl-gapnote { color: var(--gap); font-weight: 600; }
+
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.pl-grid.pl-solo { grid-template-columns: minmax(0, 1fr); }
+.pl-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.pl-panel svg { display: block; }
+.pl-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; color: var(--muted); }
+.pl-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1.5px solid var(--rule-strong); background: var(--surface); }
+.pl-legend i.wait { border-color: var(--accent); background: var(--accent-soft); }
+.pl-legend i.cur { border-color: var(--accent); background: var(--accent); }
+.pl-legend i.look { border-color: var(--judge); background: var(--judge-soft); border-width: 2.5px; }
+.pl-legend i.hold { border-color: var(--judge); border-style: dashed; }
+.pl-legend i.done { border-color: var(--done); background: var(--done); }
+.pl-legend i.mark { border-color: var(--accent); border-width: 2.5px; }
+.pl-legend i.on { border: 0; height: 0; border-top: 3px solid var(--fig-on); border-radius: 0; vertical-align: 3px; }
+.pl-legend i.gapline { border: 0; height: 0; border-top: 2px dashed var(--gap); border-radius: 0; vertical-align: 3px; }
+
+/* 상태 칸 도구: 줄(chips) · 작은 그래프 */
+.pl-strip { display: grid; gap: 4px; }
+.pl-strip .pl-lab { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; align-items: center; padding: 6px; border: 1px dashed var(--rule); border-radius: 8px; }
+.pl-chip { font-family: var(--f-mono); font-size: 0.78rem; border-radius: 6px; padding: 2px 7px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.pl-chip.d { background: var(--done); color: var(--on-done); border-color: var(--done); }
+.pl-chip small { opacity: .75; margin-right: 4px; }
+.pl-chip.new { animation: pl-pop .5s ease-out; }
+@keyframes pl-pop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pl-empty { font-size: 0.8rem; color: var(--muted); }
+.pl-g { width: 100%; height: auto; }
+.pl-g-edge { stroke: var(--rule-strong); stroke-width: 1.3; fill: none; }
+.pl-g-edge.on { stroke: var(--judge); stroke-width: 2.6; }
+.pl-g-elab { font-family: var(--f-mono); font-size: 9px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; text-anchor: middle; }
+.pl-g-node rect { fill: var(--surface); stroke: var(--rule-strong); stroke-width: 1.3; transition: fill .25s, stroke .25s; }
+.pl-g-node .nm { font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; fill: var(--ink); text-anchor: middle; }
+.pl-g-node .st { font-size: 9.5px; fill: var(--muted); text-anchor: middle; font-family: var(--f-body); }
+.pl-g-node.mark rect { stroke: var(--accent); stroke-width: 2.4; }
+.pl-g-node.wait rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.pl-g-node.hold rect { stroke: var(--judge); stroke-dasharray: 5 3; stroke-width: 1.8; }
+.pl-g-node.done rect { fill: var(--done); stroke: var(--done); }
+.pl-g-node.done .nm, .pl-g-node.done .st { fill: var(--on-done); }
+.pl-g-node.cur rect { fill: var(--accent); stroke: var(--accent); }
+.pl-g-node.cur .nm, .pl-g-node.cur .st { fill: var(--on-accent); }
+.pl-g-node.look rect { fill: var(--judge-soft); stroke: var(--judge); stroke-width: 2.8; }
+.pl-g-node.look .nm, .pl-g-node.look .st { fill: var(--ink); }
+.pl-g-badge text { font-family: var(--f-mono); font-size: 10px; font-weight: 600; text-anchor: middle; fill: var(--bg); }
+.pl-mk-base path { fill: var(--rule-strong); } .pl-mk-on path { fill: var(--judge); }
+
+/* 그림 칸 — mermaid 렌더 그대로. 확대 · 축소 · 끌기 */
+.pl-fighead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.pl-fighead .pl-q { font-size: 0.82rem; color: var(--muted); }
+.pl-zoom { display: flex; gap: 4px; }
+.pl-zoom .pl-btn { padding: 3px 9px; font-size: 0.85rem; min-width: 32px; }
+.pl-canvas { position: relative; height: min(76vh, 880px); background: var(--fig-bg); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; touch-action: none; cursor: grab; }
+.pl-canvas.pl-drag { cursor: grabbing; }
+.pl-canvas > div { position: absolute; inset: 0; }
+.pl-canvas svg { width: 100% !important; height: 100% !important; max-width: none !important; }
+.pl-canvas svg.pl-run g.node, .pl-canvas svg.pl-run .edgePaths path, .pl-canvas svg.pl-run .edgeLabel { opacity: .32; transition: opacity .2s; }
+.pl-canvas svg.pl-run g.node.pl-past { opacity: .62; }
+.pl-canvas svg.pl-run g.node.pl-on { opacity: 1; filter: drop-shadow(0 0 4px var(--fig-on)) drop-shadow(0 0 1.5px var(--fig-on)); }
+.pl-canvas svg.pl-run g.node.pl-on.pl-isgap { filter: drop-shadow(0 0 4px var(--fig-gap)) drop-shadow(0 0 1.5px var(--fig-gap)); }
+.pl-canvas svg.pl-run .edgePaths path.pl-on { opacity: 1; stroke: var(--fig-on) !important; stroke-width: 3.2px !important; }
+.pl-canvas svg.pl-run .edgeLabel.pl-on { opacity: 1; }
+.pl-canvas .pl-gaps path { fill: none; stroke: var(--fig-gap); stroke-width: 1.6; stroke-dasharray: 6 4; opacity: .4; }
+.pl-canvas .pl-gaps path.pl-on { stroke-width: 3; opacity: 1; }
+.pl-figtabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.pl-figtabs:empty { display: none; }
+.pl-figtabs .pl-btn { font-size: 0.8rem; padding: 2px 9px; }
+
+.pl-steps { margin-top: 16px; }
+.pl-steps ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; }
+.pl-steps button { width: 100%; text-align: left; font: inherit; font-size: 0.84rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 5px 9px; cursor: pointer; display: flex; gap: 8px; }
+.pl-steps button span { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+.pl-steps button.pl-isgap { border-left: 3px solid var(--gap); }
+.pl-steps button.pl-newfig { border-top: 2px solid var(--rule-strong); }
+.pl-steps button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.pl-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+footer.pl-foot { margin-top: 18px; padding-block: 0 48px; font-size: 0.82rem; color: var(--muted); display: grid; gap: 4px; max-width: 100ch; }
+
+@media (max-width: 860px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } .pl-canvas { height: 70vh; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="pl-top pl-wrap">
+  <h1 id="pl-h1"></h1>
+  <p id="pl-lead"></p>
+  <div class="pl-terms" id="pl-terms"></div>
+</header>
+
+<div class="pl-bar">
+  <div class="pl-wrap">
+    <button class="pl-btn" id="pl-first" type="button" aria-label="처음으로">⏮</button>
+    <button class="pl-btn" id="pl-prev" type="button" aria-label="이전 단계">◀</button>
+    <button class="pl-btn pl-play" id="pl-playbtn" type="button">▶ 재생</button>
+    <button class="pl-btn" id="pl-next" type="button" aria-label="다음 단계">▶|</button>
+    <select id="pl-speed" aria-label="재생 속도">
+      <option value="3200">느리게</option>
+      <option value="2200" selected>보통</option>
+      <option value="1200">빠르게</option>
+    </select>
+    <div class="pl-scrub"><input id="pl-scrub" type="range" min="0" max="1" value="0" aria-label="단계 이동"><span class="pl-count" id="pl-count"></span></div>
+  </div>
+</div>
+
+<main class="pl-wrap">
+  <section class="pl-now" id="pl-now" aria-live="polite">
+    <div class="pl-who" id="pl-who"></div>
+    <p id="pl-title"></p>
+    <ul id="pl-lines"></ul>
+    <div class="pl-meta" id="pl-meta"></div>
+  </section>
+
+  <div class="pl-grid" id="pl-grid">
+    <section class="pl-panel" id="pl-state" hidden>
+      <h2 id="pl-state-h"></h2>
+      <div id="pl-state-body"></div>
+    </section>
+    <section class="pl-panel">
+      <div class="pl-fighead">
+        <div><h2 id="pl-fig-h"></h2><p class="pl-q" id="pl-fig-q"></p></div>
+        <div class="pl-zoom">
+          <button class="pl-btn" id="pl-zin" type="button" aria-label="확대">＋</button>
+          <button class="pl-btn" id="pl-zout" type="button" aria-label="축소">－</button>
+          <button class="pl-btn" id="pl-zfit" type="button">맞춤</button>
+          <button class="pl-btn" id="pl-follow" type="button" aria-pressed="true" title="확대한 채로 재생하면 지금 상자를 가운데로">따라가기</button>
+        </div>
+      </div>
+      <div class="pl-figtabs" id="pl-figtabs"></div>
+      <div class="pl-canvas" id="pl-canvas"><!--FIGS--></div>
+      <div class="pl-legend"><span><i class="on"></i>지금 지나는 선</span><span><i class="gapline"></i>그림에 없는 길 (재생이 그림 밖으로 감)</span></div>
+    </section>
+  </div>
+
+  <section class="pl-steps">
+    <h2>전체 단계 · 누르면 그 단계로</h2>
+    <ol id="pl-steps"></ol>
+  </section>
+
+  <footer class="pl-foot" id="pl-foot"></footer>
+</main>
+
+<script>
+const CFG = /*CFG*/;
+/*CORE*/
+// 시뮬레이션이 쓰는 손잡이. sim.js 는 play.meta · play.state · play.step 만 부른다.
+const play = (() => {
+  const S = { meta: {}, state: null, steps: [] };
+  return { data: CFG.data, meta: m => Object.assign(S.meta, m), state: o => { S.state = o; }, step: s => { S.steps.push(s); }, _S: S };
+})();
+</script>
+<script>
+/*SIM*/
+</script>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const S = play._S, M = S.meta;
+  const R = plResolve(S.steps, CFG.figs, CFG.order[0]);
+  R.errs.forEach(e => console.warn('[재생]', e));
+  const steps = R.steps;
+  if (!steps.length) { $('pl-title').textContent = '단계가 없음 — sim 에서 play.step 을 부르지 않음'; return; }
+
+  // ---------- 머리 ----------
+  document.title = M.title || document.title;
+  $('pl-h1').textContent = M.title || document.title;
+  $('pl-lead').textContent = M.lead || '';
+  (M.terms || []).forEach(([t, tip]) => {
+    const s = document.createElement('span'); s.className = 'pl-term'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = t;
+    $('pl-terms').appendChild(s);
+  });
+  if (M.terms && M.terms.length) $('pl-terms').insertAdjacentHTML('afterbegin', '<span>용어:</span>');
+  (M.footer || []).forEach(t => { const p = document.createElement('p'); p.textContent = t; $('pl-foot').appendChild(p); });
+
+  // ---------- 상태 칸 도구 ----------
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const ui = {
+    // 작은 그래프. nodes: { id: { x, y, label? } }, edges: [{ from, to, label? }], w · h = viewBox 크기
+    graph(host, o) {
+      const W = o.nodeW || 134, H = o.nodeH || 44;
+      const g = el('svg', { viewBox: `0 0 ${o.w} ${o.h}`, class: 'pl-g', role: 'img', 'aria-label': o.label || '' }, host);
+      const defs = el('defs', {}, g);
+      [['pl-gmk', 'pl-mk-base'], ['pl-gmkon', 'pl-mk-on']].forEach(([id, cls]) => {
+        const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto', class: cls }, defs);
+        el('path', { d: 'M0,0 L10,5 L0,10 z' }, m);
+      });
+      const E = {};
+      (o.edges || []).forEach(e => {
+        const [x1, y1] = [o.nodes[e.from].x, o.nodes[e.from].y], [x2, y2] = [o.nodes[e.to].x, o.nodes[e.to].y];
+        const sy = y2 < y1 ? -1 : 1;
+        const p = el('path', { d: `M${x1},${y1 + sy * H / 2} L${x2},${y2 - sy * (H / 2 + 2)}`, class: 'pl-g-edge', 'marker-end': 'url(#pl-gmk)' }, g);
+        if (e.label) { const t = el('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 + 3, class: 'pl-g-elab' }, g); t.textContent = e.label; }
+        E[e.from + '>' + e.to] = p;
+      });
+      const N = {};
+      for (const id in o.nodes) {
+        const { x, y, label } = o.nodes[id];
+        const grp = el('g', { class: 'pl-g-node' }, g);
+        el('rect', { x: x - W / 2, y: y - H / 2, width: W, height: H, rx: 7 }, grp);
+        const nm = el('text', { x, y: y - 3, class: 'nm' }, grp); nm.textContent = label || id;
+        const st = el('text', { x, y: y + 13, class: 'st' }, grp);
+        const bd = el('g', { class: 'pl-g-badge' }, grp);
+        const br = el('rect', { x: x + W / 2 - 22, y: y - H / 2 - 9, width: 30, height: 17, rx: 8.5 }, bd);
+        const bt = el('text', { x: x + W / 2 - 7, y: y - H / 2 + 3 }, bd);
+        N[id] = { grp, st, bd, br, bt };
+      }
+      return {
+        // marks: { id: { cls: 'cur'|'look'|'wait'|'hold'|'done'|'mark' (공백으로 여럿), sub: '아래 글', badge: '짧은 표' } }
+        set(marks, onEdges) {
+          for (const id in N) {
+            const m = marks[id] || {}, n = N[id];
+            n.grp.setAttribute('class', 'pl-g-node ' + (m.cls || ''));
+            n.st.textContent = m.sub || '';
+            n.bd.style.display = m.badge ? '' : 'none';
+            n.bt.textContent = m.badge || '';
+            n.br.style.fill = (m.cls || '').includes('look') ? 'var(--judge)' : 'var(--ink)';
+          }
+          const on = new Set((onEdges || []).map(([a, b]) => a + '>' + b));
+          for (const k in E) { const v = on.has(k); E[k].setAttribute('class', 'pl-g-edge' + (v ? ' on' : '')); E[k].setAttribute('marker-end', v ? 'url(#pl-gmkon)' : 'url(#pl-gmk)'); }
+        }
+      };
+    },
+    // 줄 하나. items: [글 또는 { text, tag }], prev: 앞 단계 items (새로 들어온 것만 튀어나옴)
+    chips(host, o) {
+      const wrap = document.createElement('div'); wrap.className = 'pl-strip';
+      wrap.innerHTML = `<div class="pl-lab"><span>${esc(o.label || '')}</span><span>${esc(o.right || '')}</span></div><div class="pl-chips"></div>`;
+      host.appendChild(wrap);
+      const box = wrap.lastChild;
+      return {
+        set(items, prev, right) {
+          if (right !== undefined) wrap.querySelector('.pl-lab span:last-child').textContent = right;
+          box.innerHTML = '';
+          if (!items.length) { box.innerHTML = '<span class="pl-empty">비어 있음</span>'; return; }
+          const before = new Set((prev || []).map(x => typeof x === 'string' ? x : x.text));
+          items.forEach(x => {
+            const it = typeof x === 'string' ? { text: x } : x;
+            const c = document.createElement('span'); c.className = 'pl-chip' + (o.dark ? ' d' : '') + (prev && !before.has(it.text) ? ' new' : '');
+            c.innerHTML = (it.tag ? `<small>${esc(it.tag)}</small>` : '') + esc(it.text);
+            box.appendChild(c);
+          });
+        }
+      };
+    },
+    legend(host, pairs) {
+      const d = document.createElement('div'); d.className = 'pl-legend';
+      d.innerHTML = pairs.map(([c, t]) => `<span><i class="${esc(c)}"></i>${esc(t)}</span>`).join('');
+      host.appendChild(d);
+    }
+  };
+  let drawState = null;
+  if (S.state) {
+    $('pl-state').hidden = false;
+    $('pl-state-h').textContent = S.state.title || '';
+    drawState = S.state.init($('pl-state-body'), ui);
+  } else $('pl-grid').classList.add('pl-solo');
+
+  // ---------- 그림 ----------
+  const FIG = {};
+  CFG.order.forEach(key => {
+    const host = document.querySelector(`.pl-canvas > div[data-fig="${key}"]`);
+    const svg = host.querySelector('svg');
+    svg.classList.add('pl-run');
+    svg.querySelectorAll('a').forEach(a => { a.removeAttribute('href'); a.removeAttributeNS('http://www.w3.org/1999/xlink', 'href'); });
+    const nodes = {};
+    svg.querySelectorAll('g.node[id]').forEach(g => { const m = g.id.match(/-flowchart-(.+)-\d+$/); if (m) nodes[m[1]] = g; });
+    const edges = {};
+    svg.querySelectorAll('.edgePaths path[data-id], path.flowchart-link[data-id]').forEach(p => { edges[p.dataset.id] = { path: p, mk: p.getAttribute('marker-end') }; });
+    const labels = {};
+    svg.querySelectorAll('.edgeLabel .label[data-id]').forEach(l => { labels[l.dataset.id] = l.closest('.edgeLabel'); });
+    const vb = svg.viewBox.baseVal;
+    FIG[key] = { host, svg, nodes, edges, labels, base: [vb.x, vb.y, vb.width, vb.height], view: null, gapsDrawn: false, gapEls: {} };
+  });
+  // 선 끝 화살표 — 켠 선용 (원래 marker 를 복사해 색만 바꿈)
+  Object.values(FIG).forEach(F => {
+    const any = Object.values(F.edges).find(e => e.mk);
+    const src = any && F.svg.querySelector(any.mk.replace(/^url\((.*)\)$/, '$1'));
+    const defs = F.svg.querySelector('defs') || F.svg.insertBefore(document.createElementNS(NS, 'defs'), F.svg.firstChild);
+    if (src) { const c = src.cloneNode(true); c.id = F.svg.id + '-pl-on'; c.querySelectorAll('*').forEach(x => { x.style.fill = 'var(--fig-on)'; x.style.stroke = 'var(--fig-on)'; }); defs.appendChild(c); F.onMk = `url(#${c.id})`; }
+    const gm = el('marker', { id: F.svg.id + '-pl-gap', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', style: 'fill: var(--fig-gap)' }, gm);
+    F.layer = el('g', { class: 'pl-gaps' }, F.svg);
+  });
+  // 상자 라벨 — <br> · 줄(tspan)을 띄어 쓴 한 줄
+  const label = (key, id) => {
+    const g = FIG[key].nodes[id]; if (!g) return id;
+    const c = g.cloneNode(true);
+    c.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+    c.querySelectorAll('tspan, p, div').forEach(t => t.append(' '));
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  };
+
+  // 그림에 없는 길 — 두 상자 테두리 사이 점선 곡선. 그림이 보일 때 한 번 그린다 (getBBox 는 숨긴 그림에서 0)
+  function boxOf(F, g) {
+    const b = g.getBBox(), m = F.layer.getCTM().inverse().multiply(g.getCTM());
+    const p = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(m); return [q.x, q.y]; };
+    const [x1, y1] = p(b.x, b.y), [x2, y2] = p(b.x + b.width, b.y + b.height);
+    return { cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, hw: Math.abs(x2 - x1) / 2, hh: Math.abs(y2 - y1) / 2 };
+  }
+  function rim(b, dx, dy) { const t = Math.min(b.hw / Math.abs(dx || 1e-9), b.hh / Math.abs(dy || 1e-9)); return [b.cx + dx * t, b.cy + dy * t]; }
+  function drawGaps(key) {
+    const F = FIG[key]; if (F.gapsDrawn) return; F.gapsDrawn = true;
+    const seen = new Set(), side = {};
+    steps.forEach(s => {
+      if (s.fig !== key || !s.gap || !s.gap.from) return;
+      const k = s.gap.from + '>' + s.gap.to; if (seen.has(k)) return; seen.add(k);
+      const A = boxOf(F, F.nodes[s.gap.from]), B = boxOf(F, F.nodes[s.gap.to]);
+      const dx = B.cx - A.cx, dy = B.cy - A.cy, len = Math.hypot(dx, dy) || 1;
+      const [ax, ay] = rim(A, dx, dy), [bx, by] = rim(B, -dx, -dy);
+      side[s.gap.from] = (side[s.gap.from] || 0) + 1;
+      const bend = Math.min(80, 24 + len * 0.18) * (side[s.gap.from] % 2 ? 1 : -1);
+      const mx = (ax + bx) / 2 - dy / len * bend, my = (ay + by) / 2 + dx / len * bend;
+      F.gapEls[k] = el('path', { d: `M${ax},${ay} Q${mx},${my} ${bx},${by}`, 'marker-end': `url(#${F.svg.id}-pl-gap)` }, F.layer);
+    });
+  }
+
+  // ---------- 확대 · 축소 ----------
+  let follow = true, curKey = null;
+  const setView = (F, v) => { F.view = v; F.svg.setAttribute('viewBox', v.join(' ')); };
+  function zoom(k, cx, cy) {
+    const F = FIG[curKey], v = F.view || F.base.slice();
+    const r = F.svg.getBoundingClientRect();
+    // meet 맞춤에서 화면 점 → 그림 좌표
+    const s = Math.min(r.width / v[2], r.height / v[3]);
+    const ox = r.left + (r.width - v[2] * s) / 2, oy = r.top + (r.height - v[3] * s) / 2;
+    const px = cx === undefined ? v[0] + v[2] / 2 : v[0] + (cx - ox) / s, py = cy === undefined ? v[1] + v[3] / 2 : v[1] + (cy - oy) / s;
+    const w = Math.min(F.base[2] * 1.5, Math.max(F.base[2] / 12, v[2] * k)), h = v[3] * (w / v[2]);
+    setView(F, [px - (px - v[0]) * (w / v[2]), py - (py - v[1]) * (h / v[3]), w, h]);
+  }
+  function center(F, id) {
+    if (!F.view || !F.nodes[id]) return;
+    const b = boxOf(F, F.nodes[id]), v = F.view;
+    // 이미 화면 가운데 70% 안이면 두고, 밖이면 가운데로
+    if (Math.abs(b.cx - (v[0] + v[2] / 2)) < v[2] * 0.35 && Math.abs(b.cy - (v[1] + v[3] / 2)) < v[3] * 0.35) return;
+    setView(F, [b.cx - v[2] / 2, b.cy - v[3] / 2, v[2], v[3]]);
+  }
+  const cv = $('pl-canvas');
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('pl-drag'); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const F = FIG[curKey], v = F.view || F.base.slice(), r = F.svg.getBoundingClientRect(), s = Math.min(r.width / v[2], r.height / v[3]);
+    setView(F, [v[0] - (e.clientX - drag.x) / s, v[1] - (e.clientY - drag.y) / s, v[2], v[3]]);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const endDrag = () => { drag = null; cv.classList.remove('pl-drag'); };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  $('pl-zin').onclick = () => zoom(1 / 1.3);
+  $('pl-zout').onclick = () => zoom(1.3);
+  $('pl-zfit').onclick = () => { const F = FIG[curKey]; F.view = null; F.svg.setAttribute('viewBox', F.base.join(' ')); };
+  $('pl-follow').onclick = () => { follow = !follow; $('pl-follow').setAttribute('aria-pressed', String(follow)); if (follow) center(FIG[curKey], steps[i].node); };
+
+  // 그림이 둘 이상이면 탭 (보기만 바꿈 — 재생은 단계의 그림으로 돌아감)
+  if (CFG.order.length > 1) CFG.order.forEach(key => {
+    const b = document.createElement('button'); b.className = 'pl-btn'; b.type = 'button'; b.dataset.fig = key; b.textContent = CFG.figs[key].title || key;
+    b.onclick = () => showFig(key); $('pl-figtabs').appendChild(b);
+  });
+  function showFig(key) {
+    curKey = key;
+    CFG.order.forEach(k => { FIG[k].host.hidden = k !== key; });
+    document.querySelectorAll('#pl-figtabs .pl-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fig === key)));
+    $('pl-fig-h').textContent = CFG.figs[key].title || key;
+    $('pl-fig-q').textContent = CFG.figs[key].question || '';
+    drawGaps(key);
+    // 그림이 칸보다 많이 길면(세로 TD 그림) 처음엔 폭에 맞추고 따라가기로 내려간다. 전체는 '맞춤'
+    const F = FIG[key];
+    if (!F.seen) {
+      F.seen = true;
+      const r = cv.getBoundingClientRect(), b = F.base;
+      if (r.width && b[3] / b[2] > (r.height / r.width) * 1.25) setView(F, [b[0], b[1], b[2], b[2] * r.height / r.width]);
+    }
+  }
+
+  // ---------- 그리기 ----------
+  let i = 0, timer = null;
+  function render() {
+    const s = steps[i], prev = steps[i - 1];
+    // 설명
+    $('pl-now').classList.toggle('pl-isgap', !!s.gap);
+    const who = $('pl-who'); who.innerHTML = '';
+    s.pills.forEach(p => { const e = document.createElement('span'); e.className = 'pl-pill ' + (p.kind || ''); e.innerHTML = `<b>${esc(p.k)}</b> ${esc(p.v || '')}`; who.appendChild(e); });
+    $('pl-title').textContent = s.title;
+    const ul = $('pl-lines'); ul.innerHTML = '';
+    s.lines.forEach(l => {
+      const li = document.createElement('li');
+      if (/^[✓✗]/.test(l)) li.innerHTML = `<span class="${l[0] === '✓' ? 'pl-ok' : 'pl-no'}">${l[0]}</span>${esc(l.slice(1))}`;
+      else li.textContent = l;
+      ul.appendChild(li);
+    });
+    s.prose.forEach(l => { const li = document.createElement('li'); li.className = 'pl-prose'; li.textContent = l; ul.appendChild(li); });
+    const meta = $('pl-meta'); meta.innerHTML = '';
+    const add = (t, cls) => { const e = document.createElement('span'); if (cls) e.className = cls; e.textContent = t; meta.appendChild(e); };
+    add(`그림 상자: ${label(s.fig, s.node)}` + (CFG.order.length > 1 ? ` (${CFG.figs[s.fig].title || s.fig})` : ''));
+    if (s.cite) add('근거: ' + s.cite);
+    if (s.gap) add('그림에 없는 길' + (s.gapNote ? ' — ' + s.gapNote : s.gap.from ? ` — ${label(s.fig, s.gap.from)} → ${label(s.fig, s.gap.to)} 선이 그림에 없음` : ''), 'pl-gapnote');
+    // 그림
+    if (curKey !== s.fig) showFig(s.fig);
+    const F = FIG[s.fig];
+    const past = new Set(steps.slice(0, i).filter(x => x.fig === s.fig).map(x => x.node));
+    for (const id in F.nodes) F.nodes[id].setAttribute('class', F.nodes[id].getAttribute('class').replace(/\s*pl-(on|past|isgap)/g, '') + (id === s.node ? ' pl-on' + (s.gap ? ' pl-isgap' : '') : past.has(id) ? ' pl-past' : ''));
+    for (const id in F.edges) {
+      const on = s.edgeIds.includes(id), e = F.edges[id];
+      e.path.classList.toggle('pl-on', on);
+      if (e.mk) e.path.setAttribute('marker-end', on && F.onMk ? F.onMk : e.mk);
+      if (F.labels[id]) F.labels[id].classList.toggle('pl-on', on);
+    }
+    for (const k in F.gapEls) F.gapEls[k].classList.toggle('pl-on', !!s.gap && s.gap.from && k === s.gap.from + '>' + s.gap.to);
+    if (follow) center(F, s.node);
+    // 상태 칸
+    if (drawState) drawState(s, prev);
+    // 조작
+    $('pl-scrub').value = i; $('pl-count').textContent = `${i + 1} / ${steps.length}`;
+    document.querySelectorAll('#pl-steps button').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  }
+  function go(k) { i = Math.max(0, Math.min(steps.length - 1, k)); render(); }
+  function stop() { clearInterval(timer); timer = null; $('pl-playbtn').textContent = '▶ 재생'; }
+  function start() {
+    if (i >= steps.length - 1) go(0);
+    $('pl-playbtn').textContent = '⏸ 멈춤';
+    timer = setInterval(() => { if (i >= steps.length - 1) { stop(); return; } go(i + 1); }, +$('pl-speed').value);
+  }
+  $('pl-playbtn').onclick = () => timer ? stop() : start();
+  $('pl-next').onclick = () => { stop(); go(i + 1); };
+  $('pl-prev').onclick = () => { stop(); go(i - 1); };
+  $('pl-first').onclick = () => { stop(); go(0); };
+  $('pl-speed').onchange = () => { if (timer) { stop(); start(); } };
+  const sc = $('pl-scrub'); sc.max = steps.length - 1; sc.oninput = () => { stop(); go(+sc.value); };
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (['SELECT', 'INPUT', 'TEXTAREA'].includes(tag)) return;
+    if (e.key === ' ' && tag !== 'BUTTON') { e.preventDefault(); timer ? stop() : start(); }
+    else if (e.key === 'ArrowRight') { stop(); go(i + 1); }
+    else if (e.key === 'ArrowLeft') { stop(); go(i - 1); }
+  });
+  steps.forEach((s, k) => {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    b.className = (s.gap ? 'pl-isgap' : '') + (s.figChanged ? ' pl-newfig' : '');
+    b.innerHTML = `<span>${k + 1}</span>`; b.appendChild(document.createTextNode(s.short));
+    b.onclick = () => { stop(); go(k); };
+    li.appendChild(b); $('pl-steps').appendChild(li);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
